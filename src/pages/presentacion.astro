@@ -1,0 +1,93 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE, MODULES } from '../data/course';
+import { withBase, getLessonUrl } from '../utils/url';
+---
+
+<BaseLayout
+  title="Presentación y objetivos del curso UX/UI — Webgae.com"
+  description="Descubre a quién va dirigido este curso gratuito de UX/UI, qué aprenderás desde cero hasta nivel avanzado y nuestra filosofía práctica de enseñanza."
+  canonicalPath="presentacion/"
+>
+  <section class="border-b border-line bg-white">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
+      <p class="text-xs font-medium text-muted">Presentación del programa · <a href={SITE.ownerUrl} class="text-accent underline underline-offset-2" rel="noopener">{SITE.ownerName}</a></p>
+      <h1 class="mt-3 font-display text-3xl sm:text-4xl font-bold text-ink leading-tight">
+        Un curso diseñado para entender por qué las buenas webs se sienten fáciles
+      </h1>
+      <p class="mt-4 text-base sm:text-lg leading-relaxed text-body">
+        «{SITE.courseTitle}» es una formación gratuita creada por <a href={SITE.ownerUrl} class="text-accent underline underline-offset-2" rel="noopener">{SITE.ownerName}</a> para acercar el diseño de experiencia de usuario e interfaces digitales a cualquier persona, sin exigir experiencia previa en diseño ni programación.
+      </p>
+    </div>
+  </section>
+
+  <section class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-12">
+    <div>
+      <h2 class="font-display text-2xl font-bold text-ink">Qué serás capaz de hacer al terminar</h2>
+      <ul class="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm leading-relaxed text-body">
+        <li class="p-4 rounded-xl border border-line bg-white">Diagnosticar por qué una web confunde, cansa o pierde clientes antes de tocar colores.</li>
+        <li class="p-4 rounded-xl border border-line bg-white">Investigar necesidades reales mediante entrevistas sencillas, análisis de competencia y recorridos.</li>
+        <li class="p-4 rounded-xl border border-line bg-white">Organizar menús, sitemaps, flujos y wireframes claros para webs, apps y tiendas online.</li>
+        <li class="p-4 rounded-xl border border-line bg-white">Aplicar color 60-30-10, tipografía legible, jerarquía visual, grids y design tokens con coherencia.</li>
+        <li class="p-4 rounded-xl border border-line bg-white">Revisar formularios, usabilidad heurística, adaptación mobile first y accesibilidad WCAG AA.</li>
+        <li class="p-4 rounded-xl border border-line bg-white">Documentar un caso de estudio profesional completo listo para tu portfolio o clientes reales.</li>
+      </ul>
+    </div>
+
+    <div class="pt-8 border-t border-line">
+      <h2 class="font-display text-2xl font-bold text-ink">A quién se dirige</h2>
+      <div class="mt-5 space-y-4 text-base leading-relaxed text-body">
+        <p><strong>Personas que empiezan desde cero:</strong> explicaciones llanas, situaciones cotidianas y cero barreras de entrada.</p>
+        <p><strong>Autónomos y pequeños empresarios:</strong> criterios concretos para evaluar su web actual o encargar un rediseño con criterio.</p>
+        <p><strong>Diseñadores gráficos:</strong> puente natural hacia la lógica interactiva, sistemas de componentes, accesibilidad y colaboración con desarrollo.</p>
+        <p><strong>Desarrolladores frontend:</strong> herramientas visuales y de usabilidad para elevar la calidad percibida de cada interfaz que programan.</p>
+        <p><strong>Diseñadores web y futuros especialistas:</strong> metodología ordenada desde la investigación hasta las pruebas con usuarios reales.</p>
+      </div>
+    </div>
+
+    <div class="pt-8 border-t border-line">
+      <h2 class="font-display text-2xl font-bold text-ink">Nuestra filosofía de enseñanza</h2>
+      <div class="mt-5 rounded-xl border border-line bg-white p-6 space-y-3 text-sm sm:text-base leading-relaxed text-body">
+        <p>Aplicamos al propio curso los principios que enseñamos: lectura despejada, contraste cómodo, navegación predecible, sin ventanas emergentes intrusivas y sin obligarte a crear cuentas.</p>
+        <p>Cada lección incluye explicación clara para principiantes, analogía de la vida cotidiana, ejemplo digital real, ejercicio práctico y un bloque avanzado para quienes quieren ir más allá. En los módulos clave cuentas además con demostraciones interactivas que funcionan en el propio navegador.</p>
+        <p>El progreso y los resultados de autoevaluación se guardan exclusivamente en este navegador mediante <code class="font-mono text-xs bg-surface-muted px-1.5 py-0.5 rounded text-ink">localStorage</code> y no se sincronizan entre dispositivos.</p>
+      </div>
+    </div>
+
+    <div class="pt-8 border-t border-line">
+      <h2 class="font-display text-2xl font-bold text-ink">Mapa rápido de progresión</h2>
+      <div class="mt-5 grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
+        <div class="p-5 rounded-xl border border-line bg-white">
+          <p class="font-mono text-xs text-muted">Módulos 01 – 04</p>
+          <h3 class="mt-1 font-display font-bold text-ink">Nivel Principiante</h3>
+          <p class="mt-2 text-body">Fundamentos UX/UI, psicología, investigación y arquitectura de la información.</p>
+        </div>
+        <div class="p-5 rounded-xl border border-line bg-white">
+          <p class="font-mono text-xs text-muted">Módulos 05 – 09</p>
+          <h3 class="mt-1 font-display font-bold text-ink">Nivel Intermedio</h3>
+          <p class="mt-2 text-body">Wireframes, diseño visual UI, usabilidad, responsive mobile first y accesibilidad WCAG.</p>
+        </div>
+        <div class="p-5 rounded-xl border border-line bg-white">
+          <p class="font-mono text-xs text-muted">Módulos 10 – 12 + Final</p>
+          <h3 class="mt-1 font-display font-bold text-ink">Nivel Avanzado</h3>
+          <p class="mt-2 text-body">Conversión ética, testing, sistemas, UX writing, handoff y caso de estudio real.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="pt-6 flex flex-wrap items-center gap-4">
+      <a
+        href={getLessonUrl(MODULES[0].slug, 'que-es-ux-y-ui')}
+        class="inline-flex items-center justify-center px-6 py-3 text-sm font-semibold text-white bg-accent hover:bg-accent-hover rounded-lg transition-colors"
+      >
+        Empezar primera lección
+      </a>
+      <a
+        href={withBase('temario/')}
+        class="inline-flex items-center justify-center px-5 py-3 text-sm font-semibold text-ink bg-white border border-line-strong hover:bg-surface-muted rounded-lg transition-colors"
+      >
+        Ver temario completo
+      </a>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,154 @@
+---
+export interface QuizQuestion {
+  id: string;
+  question: string;
+  options: string[];
+  correctIndex: number;
+  explanation: string;
+}
+
+interface Props {
+  quizId: string;
+  title: string;
+  questions: QuizQuestion[];
+}
+
+const { quizId, title, questions } = Astro.props;
+---
+
+<section class="rounded-xl border border-line bg-white overflow-hidden" data-quiz-id={quizId}>
+  <div class="px-5 py-4 border-b border-line bg-surface-muted/60 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+    <h2 class="font-display text-base font-semibold text-ink">{title}</h2>
+    <p data-quiz-score class="text-xs font-medium text-muted tabular-nums">Sin responder todavía</p>
+  </div>
+
+  <div class="divide-y divide-line">
+    {questions.map((q, qi) => (
+      <fieldset class="p-5 sm:p-6 space-y-3" data-q-index={qi} data-correct={q.correctIndex}>
+        <legend class="font-display text-sm sm:text-base font-semibold text-ink leading-snug">
+          <span class="font-mono text-xs text-muted mr-1.5 tabular-nums">{String(qi + 1).padStart(2, '0')}.</span>
+          {q.question}
+        </legend>
+
+        <div class="space-y-2 pt-1">
+          {q.options.map((opt, oi) => (
+            <label class="flex items-start gap-3 p-3 rounded-lg border border-line hover:bg-canvas cursor-pointer transition-colors">
+              <input
+                type="radio"
+                name={`${quizId}-${q.id}`}
+                value={oi}
+                class="mt-1 accent-accent shrink-0"
+              />
+              <span class="text-sm text-body leading-snug">{opt}</span>
+            </label>
+          ))}
+        </div>
+
+        <p data-q-feedback hidden class="text-sm leading-relaxed rounded-lg p-3.5 border"></p>
+      </fieldset>
+    ))}
+  </div>
+
+  <div class="px-5 py-4 border-t border-line bg-surface-muted/40 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-3">
+      <button
+        type="button"
+        data-quiz-submit
+        class="px-4 py-2 text-sm font-semibold text-white bg-accent hover:bg-accent-hover rounded-lg transition-colors"
+      >
+        Comprobar respuestas
+      </button>
+      <button
+        type="button"
+        data-quiz-reset
+        class="px-3.5 py-2 text-sm font-medium text-body border border-line bg-white hover:bg-surface-muted rounded-lg transition-colors"
+      >
+        Reiniciar
+      </button>
+    </div>
+    <p class="text-xs text-muted">Resultado guardado en este navegador.</p>
+  </div>
+</section>
+
+<script is:inline define:vars={{ quizId, questions }}>
+  (function () {
+    const root = document.querySelector(`[data-quiz-id="${quizId}"]`);
+    if (!root) return;
+    const scoreEl = root.querySelector('[data-quiz-score]');
+    const submitBtn = root.querySelector('[data-quiz-submit]');
+    const resetBtn = root.querySelector('[data-quiz-reset]');
+    const fieldsets = root.querySelectorAll('fieldset[data-q-index]');
+    const STORAGE_KEY = 'webgae_uxui_progress_v1';
+
+    function loadProgress() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+      } catch (_e) {
+        return {};
+      }
+    }
+
+    function saveScore(correct, total) {
+      try {
+        const data = loadProgress();
+        data.quizScores = data.quizScores || {};
+        data.quizScores[quizId] = { correct, total };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      } catch (_e) {
+        // ignore
+      }
+    }
+
+    function evaluate(save) {
+      let correct = 0;
+      let answered = 0;
+      fieldsets.forEach((fs, idx) => {
+        const selected = fs.querySelector('input[type="radio"]:checked');
+        const feedback = fs.querySelector('[data-q-feedback]');
+        const correctIdx = Number(fs.getAttribute('data-correct'));
+        const q = questions[idx];
+        if (!feedback) return;
+
+        if (!selected) {
+          feedback.hidden = false;
+          feedback.textContent = 'Selecciona una opción antes de comprobar.';
+          feedback.className = 'text-sm leading-relaxed rounded-lg p-3.5 border border-warn/30 bg-warn-soft text-warn';
+          return;
+        }
+        answered++;
+        const chosen = Number(selected.value);
+        const ok = chosen === correctIdx;
+        if (ok) correct++;
+        feedback.hidden = false;
+        feedback.textContent = `${ok ? '✓ Correcto: ' : '✕ Revisar: '}${q.explanation}`;
+        feedback.className = ok
+          ? 'text-sm leading-relaxed rounded-lg p-3.5 border border-ok/30 bg-ok-soft text-ink'
+          : 'text-sm leading-relaxed rounded-lg p-3.5 border border-err/30 bg-err-soft text-ink';
+      });
+
+      if (scoreEl) {
+        scoreEl.textContent = `${correct} de ${questions.length} aciertos`;
+      }
+      if (save && answered > 0) {
+        saveScore(correct, questions.length);
+      }
+    }
+
+    const saved = loadProgress().quizScores?.[quizId];
+    if (saved && scoreEl) {
+      scoreEl.textContent = `Último resultado: ${saved.correct} de ${saved.total}`;
+    }
+
+    if (submitBtn) submitBtn.addEventListener('click', () => evaluate(true));
+    if (resetBtn) {
+      resetBtn.addEventListener('click', () => {
+        fieldsets.forEach((fs) => {
+          fs.querySelectorAll('input[type="radio"]').forEach((r) => (r.checked = false));
+          const fb = fs.querySelector('[data-q-feedback]');
+          if (fb) fb.hidden = true;
+        });
+        if (scoreEl) scoreEl.textContent = 'Sin responder todavía';
+      });
+    }
+  })();
+</script>

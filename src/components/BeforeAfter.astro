@@ -1,0 +1,191 @@
+---
+interface Props {
+  variant?: 'ux' | 'form' | 'cta';
+}
+
+const { variant = 'ux' } = Astro.props;
+const uid = `ba-${variant}-${Math.random().toString(36).slice(2, 7)}`;
+
+const copy = {
+  ux: {
+    heading: 'Comparativa interactiva: diseño centrado en estética frente a diseño centrado en claridad',
+    badNote: 'Demasiado ruido visual, texto centrado con poco contraste y tres botones que compiten entre sí. El visitante tarda en saber qué ofrece la empresa y qué hacer primero.',
+    goodNote: 'Una propuesta de valor directa, lectura clara sobre fondo limpio, una sola acción principal visible y prueba real junto al botón. El siguiente paso resulta obvio.',
+  },
+  form: {
+    heading: 'Comparativa interactiva: formulario con fricción frente a formulario claro',
+    badNote: 'Sin etiquetas fijas (los placeholders desaparecen al escribir), demasiados campos obligatorios de golpe y un mensaje de error genérico que no explica cómo corregirlo.',
+    goodNote: 'Etiquetas siempre visibles, solo los datos imprescindibles, ayuda contextual debajo del campo y un mensaje de error específico que indica exactamente qué falta.',
+  },
+  cta: {
+    heading: 'Comparativa interactiva: llamada a la acción vaga frente a llamada orientada a beneficio',
+    badNote: 'Los textos genéricos como «Enviar» o «Más información» generan dudas: no explican qué ocurrirá después ni si implica un compromiso económico.',
+    goodNote: 'El botón indica con exactitud la acción y el resultado, acompañado de una breve aclaración que reduce el miedo a equivocarse.',
+  },
+}[variant];
+---
+
+<section class="my-8 rounded-xl border border-line bg-white overflow-hidden" data-ba-root={uid}>
+  <div class="px-5 py-4 border-b border-line bg-surface-muted/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <h3 class="font-display text-sm font-semibold text-ink">{copy.heading}</h3>
+    <div class="inline-flex items-center p-1 rounded-lg bg-line/70 shrink-0" role="tablist" aria-label="Alternar ejemplo de diseño">
+      <button
+        type="button"
+        role="tab"
+        aria-selected="true"
+        data-ba-btn="bad"
+        class="px-3 py-1.5 text-xs font-semibold rounded-md bg-white text-ink shadow-xs transition-colors whitespace-nowrap"
+      >
+        Diseño mejorable
+      </button>
+      <button
+        type="button"
+        role="tab"
+        aria-selected="false"
+        data-ba-btn="good"
+        class="px-3 py-1.5 text-xs font-semibold rounded-md text-muted hover:text-ink transition-colors whitespace-nowrap"
+      >
+        Diseño mejorado
+      </button>
+    </div>
+  </div>
+
+  <div class="p-5 sm:p-6">
+    <!-- BAD PANEL -->
+    <div data-ba-panel="bad" class="space-y-4">
+      <div class="flex items-center gap-2 text-xs font-semibold text-err">
+        <span aria-hidden="true">✕</span>
+        <span>Qué suele salir mal</span>
+      </div>
+
+      {variant === 'ux' && (
+        <div class="rounded-lg border border-line bg-slate-900 p-6 sm:p-8 text-center">
+          <p class="text-[11px] tracking-[0.2em] uppercase text-slate-400">SOLUCIONES INTEGRALES 360</p>
+          <p class="mt-2 font-display text-2xl font-bold text-slate-500">Transformamos sinergias digitales</p>
+          <p class="mt-2 text-xs text-slate-400 max-w-md mx-auto leading-relaxed">
+            Somos líderes innovadores en optimización holística de ecosistemas estratégicos con metodología ágil de próxima generación para todo tipo de verticales.
+          </p>
+          <div class="mt-5 flex flex-wrap justify-center gap-2">
+            <span class="px-3 py-2 text-xs bg-blue-600 text-white rounded">Ver todo</span>
+            <span class="px-3 py-2 text-xs bg-emerald-600 text-white rounded">Conócenos</span>
+            <span class="px-3 py-2 text-xs bg-amber-600 text-white rounded">Contactar ya</span>
+          </div>
+        </div>
+      )}
+
+      {variant === 'form' && (
+        <div class="rounded-lg border border-line bg-slate-50 p-5 max-w-md mx-auto space-y-3">
+          <p class="font-display font-bold text-sm text-ink">Formulario de solicitud</p>
+          <div class="grid grid-cols-2 gap-2">
+            <input type="text" readonly placeholder="Nombre *" class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded text-ink" />
+            <input type="text" readonly placeholder="Apellido 1 *" class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded text-ink" />
+          </div>
+          <input type="text" readonly placeholder="NIF / CIF *" class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded text-ink" />
+          <input type="text" readonly placeholder="Email *" class="w-full px-3 py-2 text-xs bg-white border border-red-400 rounded text-ink" />
+          <p class="text-xs text-err font-medium">Error 402: Entrada inválida. Revise el formulario.</p>
+          <span class="inline-block px-4 py-2 text-xs font-medium bg-slate-300 text-slate-600 rounded">Enviar</span>
+        </div>
+      )}
+
+      {variant === 'cta' && (
+        <div class="rounded-lg border border-line bg-slate-50 p-6 max-w-md mx-auto text-center">
+          <p class="font-display font-bold text-base text-ink">Asesoría fiscal</p>
+          <p class="mt-1 text-xs text-muted">Ofrecemos servicios contables y fiscales para empresas.</p>
+          <div class="mt-4 flex justify-center gap-3">
+            <span class="px-4 py-2 text-xs font-medium bg-slate-800 text-white rounded">Hacer clic aquí</span>
+            <span class="px-4 py-2 text-xs font-medium border border-slate-300 text-ink rounded">Más info</span>
+          </div>
+        </div>
+      )}
+
+      <p class="text-sm leading-relaxed text-body bg-err-soft/60 border border-err/20 rounded-lg p-3.5">
+        {copy.badNote}
+      </p>
+    </div>
+
+    <!-- GOOD PANEL -->
+    <div data-ba-panel="good" hidden class="space-y-4">
+      <div class="flex items-center gap-2 text-xs font-semibold text-ok">
+        <span aria-hidden="true">✓</span>
+        <span>Por qué funciona mejor</span>
+      </div>
+
+      {variant === 'ux' && (
+        <div class="rounded-lg border border-line bg-white p-6 sm:p-8 text-left">
+          <p class="text-xs font-medium text-muted">Diseño y desarrollo web · Madrid y remoto</p>
+          <p class="mt-2 font-display text-2xl font-bold text-ink max-w-lg">
+            Páginas web claras que ayudan a tus clientes a encontrarte y contactarte
+          </p>
+          <p class="mt-2 text-sm text-body max-w-lg leading-relaxed">
+            Organizamos tus servicios, mejoramos la lectura en móvil y revisamos la accesibilidad para que tu web trabaje contigo todos los días.
+          </p>
+          <div class="mt-5 flex flex-wrap items-center gap-4">
+            <span class="px-5 py-2.5 text-sm font-semibold bg-accent text-white rounded-lg">Pedir presupuesto sin compromiso</span>
+            <span class="text-sm font-medium text-ink underline underline-offset-4">Ver trabajos realizados</span>
+          </div>
+          <p class="mt-4 text-xs text-muted">Respuesta habitual en menos de 24 horas laborables.</p>
+        </div>
+      )}
+
+      {variant === 'form' && (
+        <div class="rounded-lg border border-line bg-white p-5 max-w-md mx-auto space-y-4">
+          <p class="font-display font-bold text-sm text-ink">Solicitar información</p>
+          <div>
+            <label class="block text-xs font-semibold text-ink mb-1">Nombre completo</label>
+            <input type="text" readonly value="Lucía Navarro" class="w-full px-3 py-2 text-sm bg-white border border-line-strong rounded-lg text-ink" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-ink mb-1">Correo electrónico</label>
+            <input type="text" readonly value="lucia@ejemplo" class="w-full px-3 py-2 text-sm bg-white border border-err rounded-lg text-ink" />
+            <p class="mt-1 text-xs text-err font-medium">Falta el dominio del correo (por ejemplo, .es o .com).</p>
+          </div>
+          <p class="text-xs text-muted">Solo pedimos estos dos datos para responderte. No compartimos tu correo.</p>
+          <span class="inline-block px-5 py-2.5 text-sm font-semibold bg-accent text-white rounded-lg">Recibir respuesta</span>
+        </div>
+      )}
+
+      {variant === 'cta' && (
+        <div class="rounded-lg border border-line bg-white p-6 max-w-md mx-auto text-left">
+          <p class="font-display font-bold text-base text-ink">Asesoría fiscal para autónomos</p>
+          <p class="mt-1 text-sm text-body">Presentamos tus impuestos trimestrales y resolvemos dudas por teléfono o correo.</p>
+          <div class="mt-4 flex flex-wrap items-center gap-3">
+            <span class="px-4 py-2.5 text-sm font-semibold bg-accent text-white rounded-lg">Reservar primera consulta gratuita</span>
+          </div>
+          <p class="mt-2.5 text-xs text-muted">Duración: 20 minutos · Sin tarjeta ni compromiso.</p>
+        </div>
+      )}
+
+      <p class="text-sm leading-relaxed text-body bg-ok-soft/70 border border-ok/20 rounded-lg p-3.5">
+        {copy.goodNote}
+      </p>
+    </div>
+  </div>
+</section>
+
+<script is:inline define:vars={{ uid }}>
+  (function () {
+    const root = document.querySelector(`[data-ba-root="${uid}"]`);
+    if (!root) return;
+    const btns = root.querySelectorAll('[data-ba-btn]');
+    const panels = root.querySelectorAll('[data-ba-panel]');
+    btns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.getAttribute('data-ba-btn');
+        btns.forEach((b) => {
+          const active = b.getAttribute('data-ba-btn') === target;
+          b.setAttribute('aria-selected', active ? 'true' : 'false');
+          b.className = active
+            ? 'px-3 py-1.5 text-xs font-semibold rounded-md bg-white text-ink shadow-xs transition-colors whitespace-nowrap'
+            : 'px-3 py-1.5 text-xs font-semibold rounded-md text-muted hover:text-ink transition-colors whitespace-nowrap';
+        });
+        panels.forEach((p) => {
+          if (p.getAttribute('data-ba-panel') === target) {
+            p.removeAttribute('hidden');
+          } else {
+            p.setAttribute('hidden', '');
+          }
+        });
+      });
+    });
+  })();
+</script>

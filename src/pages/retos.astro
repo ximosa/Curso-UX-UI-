@@ -1,0 +1,148 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { CHALLENGES } from '../data/challenges';
+import { withBase } from '../utils/url';
+---
+
+<BaseLayout
+  title="Retos prácticos UX/UI progresivos — Webgae"
+  description="Siete retos de diseño UX/UI ordenados de inicial a avanzado con problema, objetivos, restricciones, criterios de evaluación y solución orientativa."
+  canonicalPath="retos/"
+>
+  <section class="border-b border-line bg-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-14">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div class="max-w-2xl">
+          <p class="text-xs font-medium text-muted">Práctica progresiva · {CHALLENGES.length} desafíos reales</p>
+          <h1 class="mt-2 font-display text-3xl sm:text-4xl font-bold text-ink">Retos prácticos de diseño UX/UI</h1>
+          <p class="mt-3 text-base text-body">
+            Empieza con un botón sencillo y termina rediseñando una clínica completa. Cada reto incluye restricciones realistas, criterios de revisión y solución orientativa para comparar tu trabajo.
+          </p>
+        </div>
+        <p id="retos-progress" class="text-xs font-semibold text-accent tabular-nums shrink-0">
+          0 de {CHALLENGES.length} retos completados
+        </p>
+      </div>
+
+      <div class="mt-7 inline-flex flex-wrap items-center p-1 rounded-lg bg-surface-muted border border-line" role="group" aria-label="Filtrar retos por nivel">
+        <button type="button" data-reto-filter="todos" class="px-3.5 py-1.5 text-xs font-semibold rounded-md bg-white text-ink shadow-xs">Todos (7)</button>
+        <button type="button" data-reto-filter="Inicial" class="px-3.5 py-1.5 text-xs font-semibold rounded-md text-muted hover:text-ink">Inicial (2)</button>
+        <button type="button" data-reto-filter="Intermedio" class="px-3.5 py-1.5 text-xs font-semibold rounded-md text-muted hover:text-ink">Intermedio (3)</button>
+        <button type="button" data-reto-filter="Avanzado" class="px-3.5 py-1.5 text-xs font-semibold rounded-md text-muted hover:text-ink">Avanzado (2)</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-6">
+    {CHALLENGES.map((ch) => (
+      <article data-reto-card data-reto-level={ch.level} class="rounded-xl border border-line bg-white p-6 sm:p-7 space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+          <div>
+            <p class="text-xs text-muted tabular-nums">
+              Reto {ch.number}
+              <span aria-hidden="true"> · </span>
+              Nivel {ch.level}
+              <span aria-hidden="true"> · </span>
+              {ch.time}
+            </p>
+            <h2 class="mt-1 font-display text-xl font-bold text-ink">{ch.title}</h2>
+          </div>
+          <label class="inline-flex items-center gap-2 text-xs font-semibold text-body cursor-pointer shrink-0 pt-1">
+            <input type="checkbox" data-reto-check={ch.id} class="w-4 h-4 accent-ok rounded" />
+            <span>Completado</span>
+          </label>
+        </div>
+
+        <p class="text-sm sm:text-base leading-relaxed text-body">
+          <strong class="text-ink">Problema:</strong> {ch.problem}
+        </p>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+          <div class="p-4 rounded-lg bg-canvas border border-line">
+            <p class="text-xs font-semibold text-ink">Objetivos</p>
+            <ul class="mt-2 space-y-1 text-body list-disc pl-4">
+              {ch.objectives.map((o) => <li>{o}</li>)}
+            </ul>
+          </div>
+          <div class="p-4 rounded-lg bg-canvas border border-line">
+            <p class="text-xs font-semibold text-ink">Restricciones</p>
+            <ul class="mt-2 space-y-1 text-body list-disc pl-4">
+              {ch.constraints.map((c) => <li>{c}</li>)}
+            </ul>
+          </div>
+          <div class="p-4 rounded-lg bg-canvas border border-line">
+            <p class="text-xs font-semibold text-ink">Criterios de revisión</p>
+            <ul class="mt-2 space-y-1 text-body list-disc pl-4">
+              {ch.criteria.map((cr) => <li>{cr}</li>)}
+            </ul>
+          </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+          <a href={withBase(ch.recommendedLab.href)} class="text-xs font-semibold text-accent hover:text-accent-hover underline underline-offset-2">
+            {ch.recommendedLab.label} →
+          </a>
+        </div>
+
+        <details class="rounded-lg border border-line bg-surface-muted/50 p-4 text-sm">
+          <summary class="font-semibold text-ink cursor-pointer">Ver solución orientativa</summary>
+          <p class="mt-2 text-body leading-relaxed">{ch.solution}</p>
+        </details>
+      </article>
+    ))}
+  </section>
+</BaseLayout>
+
+<script is:inline define:vars={{ total: CHALLENGES.length }}>
+  (function () {
+    const STORAGE_KEY = 'webgae_uxui_progress_v1';
+    const progressEl = document.getElementById('retos-progress');
+
+    function load() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch (_e) { return {}; }
+    }
+    function save(d) {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(d)); } catch (_e) {}
+    }
+
+    const data = load();
+    if (!Array.isArray(data.completedChallenges)) data.completedChallenges = [];
+
+    function syncCount(list) {
+      if (progressEl) progressEl.textContent = `${list.length} de ${total} retos completados`;
+    }
+
+    document.querySelectorAll('[data-reto-check]').forEach((cb) => {
+      const id = cb.getAttribute('data-reto-check');
+      cb.checked = id ? data.completedChallenges.includes(id) : false;
+      cb.addEventListener('change', () => {
+        const cur = load();
+        if (!Array.isArray(cur.completedChallenges)) cur.completedChallenges = [];
+        const i = cur.completedChallenges.indexOf(id);
+        if (cb.checked && i === -1) cur.completedChallenges.push(id);
+        if (!cb.checked && i !== -1) cur.completedChallenges.splice(i, 1);
+        save(cur);
+        syncCount(cur.completedChallenges);
+      });
+    });
+
+    syncCount(data.completedChallenges);
+
+    const btns = document.querySelectorAll('[data-reto-filter]');
+    const cards = document.querySelectorAll('[data-reto-card]');
+    btns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const lvl = btn.getAttribute('data-reto-filter');
+        btns.forEach((b) => {
+          b.className = b === btn
+            ? 'px-3.5 py-1.5 text-xs font-semibold rounded-md bg-white text-ink shadow-xs'
+            : 'px-3.5 py-1.5 text-xs font-semibold rounded-md text-muted hover:text-ink';
+        });
+        cards.forEach((card) => {
+          if (lvl === 'todos' || card.getAttribute('data-reto-level') === lvl) card.removeAttribute('hidden');
+          else card.setAttribute('hidden', '');
+        });
+      });
+    });
+  })();
+</script>

@@ -1,0 +1,186 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import ModuleQuizWidget from '../../../components/ModuleQuizWidget.astro';
+import { MODULES } from '../../../data/course';
+import { getModuleQuiz } from '../../../data/moduleQuizzes';
+import { getLessonUrl, getModuleUrl, withBase } from '../../../utils/url';
+
+export async function getStaticPaths() {
+  const allLessons = await getCollection('lecciones');
+  return MODULES.map((mod, idx) => ({
+    params: { modulo: mod.slug },
+    props: {
+      mod,
+      prevModule: idx > 0 ? MODULES[idx - 1] : null,
+      nextModule: idx < MODULES.length - 1 ? MODULES[idx + 1] : null,
+      lessons: allLessons
+        .filter((l) => l.data.moduleSlug === mod.slug)
+        .sort((a, b) => a.data.order - b.data.order),
+    },
+  }));
+}
+
+const { mod, prevModule, nextModule, lessons } = Astro.props;
+const slugFromId = (id: string) => id.split('/').pop()?.replace(/\.md$/, '') ?? id;
+const firstLessonSlug = lessons[0] ? slugFromId(lessons[0].id) : '';
+const lessonKeys = lessons.map((l) => `${mod.slug}/${slugFromId(l.id)}`);
+const moduleQuiz = getModuleQuiz(mod.slug);
+---
+
+<BaseLayout
+  title={`Módulo ${mod.number}: ${mod.title} — Curso UX/UI | Webgae`}
+  description={mod.description}
+  canonicalPath={`modulos/${mod.slug}/`}
+>
+  <section class="border-b border-line bg-white">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-14">
+      <nav aria-label="Migas de pan" class="text-xs text-muted flex flex-wrap items-center gap-1.5">
+        <a href={withBase('')} class="hover:text-ink underline underline-offset-2">Inicio</a>
+        <span aria-hidden="true">/</span>
+        <a href={withBase('temario/')} class="hover:text-ink underline underline-offset-2">Temario</a>
+        <span aria-hidden="true">/</span>
+        <span class="text-ink font-medium">Módulo {mod.number}</span>
+      </nav>
+
+      <p class="mt-5 text-xs text-muted tabular-nums">
+        Módulo {mod.number}
+        <span aria-hidden="true"> · </span>
+        Nivel {mod.level}
+        <span aria-hidden="true"> · </span>
+        {lessons.length} lecciones
+        <span aria-hidden="true"> · </span>
+        {mod.duration}
+      </p>
+
+      <h1 class="mt-2 font-display text-3xl sm:text-4xl font-bold text-ink">{mod.title}</h1>
+      <p class="mt-3 text-base sm:text-lg leading-relaxed text-body max-w-3xl">{mod.description}</p>
+
+      <div class="mt-6 max-w-md space-y-2">
+        <div class="flex items-center justify-between text-xs tabular-nums">
+          <span class="font-medium text-ink">Progreso de este módulo</span>
+          <span id="mod-progress-pct" class="font-semibold text-accent">0%</span>
+        </div>
+        <div class="h-2 w-full bg-surface-muted rounded-full overflow-hidden">
+          <div id="mod-progress-bar" class="h-full bg-accent transition-all duration-200" style="width: 0%"></div>
+        </div>
+      </div>
+
+      {firstLessonSlug && (
+        <div class="mt-7 flex flex-wrap items-center gap-3">
+          <a
+            href={getLessonUrl(mod.slug, firstLessonSlug)}
+            class="inline-flex items-center justify-center px-5 py-2.5 text-sm font-semibold text-white bg-accent hover:bg-accent-hover rounded-lg transition-colors"
+          >
+            Empezar este módulo
+          </a>
+          <a
+            href="#evaluacion-modulo"
+            class="inline-flex items-center justify-center px-4 py-2.5 text-sm font-semibold text-ink border border-line-strong rounded-lg hover:bg-surface-muted transition-colors"
+          >
+            Ir a la evaluación
+          </a>
+        </div>
+      )}
+    </div>
+  </section>
+
+  <section class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-10">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="rounded-xl border border-line bg-white p-6">
+        <h2 class="font-display text-base font-bold text-ink">Qué aprenderás en este módulo</h2>
+        <ul class="mt-3 space-y-2 text-sm text-body list-disc pl-5">
+          {mod.outcomes.map((o) => <li>{o}</li>)}
+        </ul>
+      </div>
+      <div class="rounded-xl border border-line bg-white p-6">
+        <h2 class="font-display text-base font-bold text-ink">Analogía cotidiana</h2>
+        <p class="mt-3 text-sm leading-relaxed text-body">{mod.dailyAnalogy}</p>
+      </div>
+    </div>
+
+    <div>
+      <h2 class="font-display text-xl font-bold text-ink">Lecciones incluidas</h2>
+      <ol class="mt-4 divide-y divide-line rounded-xl border border-line bg-white overflow-hidden">
+        {lessons.map((lesson) => {
+          const lSlug = slugFromId(lesson.id);
+          const key = `${mod.slug}/${lSlug}`;
+          return (
+            <li>
+              <a
+                href={getLessonUrl(mod.slug, lSlug)}
+                data-mod-lesson={key}
+                class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-5 hover:bg-canvas transition-colors group"
+              >
+                <div class="space-y-1 min-w-0">
+                  <p class="text-xs text-muted tabular-nums">
+                    Lección {mod.number}.{lesson.data.order}
+                    <span aria-hidden="true"> · </span>
+                    {lesson.data.duration}
+                    <span data-mod-done hidden class="text-ok font-semibold ml-2">✓ Completada</span>
+                  </p>
+                  <h3 class="font-display text-base font-semibold text-ink group-hover:text-accent transition-colors">
+                    {lesson.data.title}
+                  </h3>
+                  <p class="text-sm text-body leading-relaxed">{lesson.data.summary}</p>
+                </div>
+                <span class="text-sm font-medium text-accent shrink-0">Leer lección →</span>
+              </a>
+            </li>
+          );
+        })}
+      </ol>
+    </div>
+
+    {moduleQuiz && (
+      <div id="evaluacion-modulo" class="pt-4">
+        <ModuleQuizWidget quiz={moduleQuiz} moduleTitle={mod.title} />
+      </div>
+    )}
+
+    <div class="pt-6 border-t border-line flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
+      {prevModule ? (
+        <a href={getModuleUrl(prevModule.slug)} class="text-sm font-medium text-body hover:text-ink">
+          ← Módulo {prevModule.number}: {prevModule.shortTitle}
+        </a>
+      ) : (
+        <a href={withBase('temario/')} class="text-sm font-medium text-body hover:text-ink">← Volver al temario</a>
+      )}
+      {nextModule ? (
+        <a href={getModuleUrl(nextModule.slug)} class="text-sm font-semibold text-accent hover:text-accent-hover sm:text-right">
+          Siguiente: Módulo {nextModule.number} ({nextModule.shortTitle}) →
+        </a>
+      ) : (
+        <a href={withBase('proyecto-final/')} class="text-sm font-semibold text-accent hover:text-accent-hover sm:text-right">
+          Ir al Proyecto final →
+        </a>
+      )}
+    </div>
+  </section>
+</BaseLayout>
+
+<script is:inline define:vars={{ lessonKeys }}>
+  (function () {
+    try {
+      const raw = localStorage.getItem('webgae_uxui_progress_v1');
+      if (!raw) return;
+      const done = JSON.parse(raw).completedLessons || [];
+      let count = 0;
+      document.querySelectorAll('[data-mod-lesson]').forEach((el) => {
+        const key = el.getAttribute('data-mod-lesson');
+        if (key && done.includes(key)) {
+          count++;
+          const mark = el.querySelector('[data-mod-done]');
+          if (mark) mark.removeAttribute('hidden');
+        }
+      });
+      const pct = lessonKeys.length > 0 ? Math.round((count / lessonKeys.length) * 100) : 0;
+      const pctEl = document.getElementById('mod-progress-pct');
+      const barEl = document.getElementById('mod-progress-bar');
+      if (pctEl) pctEl.textContent = `${pct}% (${count}/${lessonKeys.length})`;
+      if (barEl) barEl.style.width = `${pct}%`;
+    } catch (_e) {
+      // ignore
+    }
+  })();
+</script>

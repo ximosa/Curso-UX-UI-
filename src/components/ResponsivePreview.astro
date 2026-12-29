@@ -1,0 +1,111 @@
+---
+const uid = 'rp-lab-' + Math.random().toString(36).slice(2, 7);
+---
+
+<section class="my-8 rounded-xl border border-line bg-white overflow-hidden" data-rp-root={uid}>
+  <div class="px-5 py-4 border-b border-line bg-surface-muted/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <div>
+      <h3 class="font-display text-sm font-semibold text-ink">Simulador de diseño responsive y mobile first</h3>
+      <p class="text-xs text-muted mt-0.5">Observa cómo una misma pantalla reorganiza columnas, navegación y botones según el espacio disponible.</p>
+    </div>
+    <div class="inline-flex items-center p-1 rounded-lg bg-line/70 shrink-0" role="tablist">
+      <button type="button" role="tab" aria-selected="true" data-rp-size="mobile" class="px-3 py-1.5 text-xs font-semibold rounded-md bg-white text-ink shadow-xs whitespace-nowrap">Móvil (360 px)</button>
+      <button type="button" role="tab" aria-selected="false" data-rp-size="tablet" class="px-3 py-1.5 text-xs font-semibold rounded-md text-muted hover:text-ink whitespace-nowrap">Tablet (600 px)</button>
+      <button type="button" role="tab" aria-selected="false" data-rp-size="desktop" class="px-3 py-1.5 text-xs font-semibold rounded-md text-muted hover:text-ink whitespace-nowrap">Escritorio</button>
+    </div>
+  </div>
+
+  <div class="p-6 bg-canvas/70 flex flex-col items-center gap-4">
+    <div data-rp-frame class="w-full max-w-[360px] bg-white border border-line-strong rounded-xl overflow-hidden transition-all duration-200">
+      <!-- Simulated header -->
+      <div class="px-4 py-3 border-b border-line flex items-center justify-between">
+        <strong class="font-display text-sm text-ink">Panadería Obrador</strong>
+        <div data-rp-nav-links class="hidden items-center gap-4 text-xs text-body font-medium">
+          <span>Pan del día</span>
+          <span>Encargos</span>
+          <span>Dónde estamos</span>
+        </div>
+        <span data-rp-menu-btn class="inline-flex items-center justify-center px-2.5 py-1 text-xs border border-line rounded text-ink">Menú</span>
+      </div>
+
+      <!-- Simulated body -->
+      <div data-rp-body class="p-4 grid grid-cols-1 gap-4">
+        <div class="space-y-2.5">
+          <h4 class="font-display text-lg font-bold text-ink leading-tight">Pan de masa madre recién horneado cada mañana</h4>
+          <p class="text-xs text-body leading-relaxed">Encarga tu hogaza o bandeja para el fin de semana y recógela sin hacer cola.</p>
+          <span data-rp-cta class="flex items-center justify-center w-full py-3 px-4 bg-accent text-white text-xs font-semibold rounded-lg">Encargar para recoger</span>
+        </div>
+        <div data-rp-cards class="grid grid-cols-1 gap-2.5 text-xs">
+          <div class="p-3 bg-canvas border border-line rounded-lg"><strong class="text-ink">Hogaza integral</strong><p class="text-muted mt-0.5">Harina molida a la piedra · 4,20 €</p></div>
+          <div class="p-3 bg-canvas border border-line rounded-lg"><strong class="text-ink">Bollo de mantequilla</strong><p class="text-muted mt-0.5">Horneado a las 8:00 y 12:00 · 1,80 €</p></div>
+        </div>
+      </div>
+    </div>
+
+    <p data-rp-caption class="text-xs text-muted text-center max-w-xl">
+      En móvil: una sola columna, menú compacto, botón a ancho completo con altura táctil cómoda (mín. 44 px) y contenido prioritario arriba.
+    </p>
+  </div>
+</section>
+
+<script is:inline define:vars={{ uid }}>
+  (function () {
+    const root = document.querySelector(`[data-rp-root="${uid}"]`);
+    if (!root) return;
+    const frame = root.querySelector('[data-rp-frame]');
+    const navLinks = root.querySelector('[data-rp-nav-links]');
+    const menuBtn = root.querySelector('[data-rp-menu-btn]');
+    const body = root.querySelector('[data-rp-body]');
+    const cards = root.querySelector('[data-rp-cards]');
+    const cta = root.querySelector('[data-rp-cta]');
+    const caption = root.querySelector('[data-rp-caption]');
+
+    const configs = {
+      mobile: {
+        frameCls: 'w-full max-w-[360px] bg-white border border-line-strong rounded-xl overflow-hidden',
+        showLinks: false,
+        bodyCls: 'p-4 grid grid-cols-1 gap-4',
+        cardsCls: 'grid grid-cols-1 gap-2.5 text-xs',
+        ctaCls: 'flex items-center justify-center w-full py-3 px-4 bg-accent text-white text-xs font-semibold rounded-lg',
+        caption: 'En móvil: una sola columna, menú compacto, botón a ancho completo con altura táctil cómoda (mín. 44 px) y contenido prioritario arriba.',
+      },
+      tablet: {
+        frameCls: 'w-full max-w-[580px] bg-white border border-line-strong rounded-xl overflow-hidden',
+        showLinks: true,
+        bodyCls: 'p-5 grid grid-cols-1 gap-5',
+        cardsCls: 'grid grid-cols-2 gap-3 text-xs',
+        ctaCls: 'inline-flex items-center justify-center py-2.5 px-5 bg-accent text-white text-xs font-semibold rounded-lg',
+        caption: 'En tablet: los enlaces principales ya caben sin saturar la cabecera y los productos se agrupan en dos columnas equilibradas.',
+      },
+      desktop: {
+        frameCls: 'w-full max-w-full bg-white border border-line-strong rounded-xl overflow-hidden',
+        showLinks: true,
+        bodyCls: 'p-6 grid grid-cols-2 gap-6 items-center',
+        cardsCls: 'grid grid-cols-1 gap-3 text-xs',
+        ctaCls: 'inline-flex items-center justify-center py-2.5 px-5 bg-accent text-white text-xs font-semibold rounded-lg',
+        caption: 'En escritorio: se aprovecha el ancho para mostrar el mensaje y los productos en paralelo, manteniendo líneas de lectura cómodas.',
+      },
+    };
+
+    root.querySelectorAll('[data-rp-size]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const size = btn.getAttribute('data-rp-size') || 'mobile';
+        const c = configs[size];
+        root.querySelectorAll('[data-rp-size]').forEach((b) => {
+          const active = b === btn;
+          b.setAttribute('aria-selected', active ? 'true' : 'false');
+          b.className = active
+            ? 'px-3 py-1.5 text-xs font-semibold rounded-md bg-white text-ink shadow-xs whitespace-nowrap'
+            : 'px-3 py-1.5 text-xs font-semibold rounded-md text-muted hover:text-ink whitespace-nowrap';
+        });
+        if (frame) frame.className = c.frameCls;
+        if (navLinks) navLinks.className = c.showLinks ? 'flex items-center gap-4 text-xs text-body font-medium' : 'hidden';
+        if (menuBtn) menuBtn.className = c.showLinks ? 'hidden' : 'inline-flex items-center justify-center px-2.5 py-1 text-xs border border-line rounded text-ink';
+        if (body) body.className = c.bodyCls;
+        if (cards) cards.className = c.cardsCls;
+        if (cta) cta.className = c.ctaCls;
+        if (caption) caption.textContent = c.caption;
+      });
+    });
+  })();
+</script>

@@ -1,0 +1,38 @@
+---
+import BeforeAfter from './BeforeAfter.astro';
+import HierarchyDemo from './HierarchyDemo.astro';
+import NavigationDemo from './NavigationDemo.astro';
+import UserFlowDiagram from './UserFlowDiagram.astro';
+import WireframeLab from './WireframeLab.astro';
+import DesignTokenLab from './DesignTokenLab.astro';
+import ContrastLab from './ContrastLab.astro';
+import ResponsivePreview from './ResponsivePreview.astro';
+
+interface Props {
+  lab:
+    | 'none'
+    | 'before-after-ux'
+    | 'before-after-form'
+    | 'before-after-cta'
+    | 'hierarchy-demo'
+    | 'navigation-demo'
+    | 'user-flow'
+    | 'wireframe-lab'
+    | 'design-token-lab'
+    | 'contrast-lab'
+    | 'responsive-preview';
+}
+
+const { lab } = Astro.props;
+---
+
+{lab === 'before-after-ux' && <BeforeAfter variant="ux" />}
+{lab === 'before-after-form' && <BeforeAfter variant="form" />}
+{lab === 'before-after-cta' && <BeforeAfter variant="cta" />}
+{lab === 'hierarchy-demo' && <HierarchyDemo />}
+{lab === 'navigation-demo' && <NavigationDemo />}
+{lab === 'user-flow' && <UserFlowDiagram />}
+{lab === 'wireframe-lab' && <WireframeLab />}
+{lab === 'design-token-lab' && <DesignTokenLab />}
+{lab === 'contrast-lab' && <ContrastLab />}
+{lab === 'responsive-preview' && <ResponsivePreview />}

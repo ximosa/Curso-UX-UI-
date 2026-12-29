@@ -1,0 +1,96 @@
+---
+const uid = 'uf-demo-' + Math.random().toString(36).slice(2, 7);
+
+const steps = [
+  {
+    id: '1',
+    label: 'Entrada',
+    title: 'Busca en Google',
+    detail: 'El usuario busca «dentista urgente en Valencia» desde el móvil y entra en la página de inicio o en la ficha de servicio.',
+  },
+  {
+    id: '2',
+    label: 'Evaluación',
+    title: 'Comprueba confianza',
+    detail: 'Necesita confirmar en pocos segundos que atienden su problema, la ubicación, si aceptan cita online y el coste orientativo.',
+  },
+  {
+    id: '3',
+    label: 'Decisión',
+    title: '¿Tiene dudas?',
+    detail: 'Bifurcación clave: si le falta información sobre precios o cobertura, consulta «Preguntas frecuentes» antes de abandonar.',
+  },
+  {
+    id: '4',
+    label: 'Acción',
+    title: 'Reserva o llama',
+    detail: 'Elige franja horaria disponible y deja solo nombre y teléfono/correo. Sin obligarle a crear una cuenta.',
+  },
+  {
+    id: '5',
+    label: 'Confirmación',
+    title: 'Recibe seguridad',
+    detail: 'Ve un resumen claro en pantalla (día, hora, dirección y cómo cambiar la cita) y recibe un correo de confirmación.',
+  },
+];
+---
+
+<section class="my-8 rounded-xl border border-line bg-white overflow-hidden" data-uf-root={uid}>
+  <div class="px-5 py-4 border-b border-line bg-surface-muted/60">
+    <h3 class="font-display text-sm font-semibold text-ink">Flujo de usuario interactivo: reserva de cita online</h3>
+    <p class="text-xs text-muted mt-0.5">Pulsa cada etapa para ver qué pregunta se hace el usuario y qué debe ofrecer la interfaz.</p>
+  </div>
+
+  <div class="p-5 sm:p-6 space-y-5">
+    <div class="grid grid-cols-1 sm:grid-cols-5 gap-2.5">
+      {steps.map((step, i) => (
+        <button
+          type="button"
+          data-uf-step={step.id}
+          aria-pressed={i === 0 ? 'true' : 'false'}
+          class:list={[
+            'text-left p-3.5 rounded-lg border transition-colors cursor-pointer relative',
+            i === 0
+              ? 'border-accent bg-accent-soft text-ink'
+              : 'border-line bg-canvas text-body hover:border-line-strong hover:bg-white',
+          ]}
+        >
+          <span class="block text-[11px] font-mono text-muted tabular-nums">0{step.id} · {step.label}</span>
+          <span class="block mt-1 font-display text-sm font-semibold text-ink">{step.title}</span>
+        </button>
+      ))}
+    </div>
+
+    <div class="rounded-lg border border-line bg-surface-muted/50 p-4 sm:p-5">
+      <p data-uf-title class="font-display text-sm font-semibold text-ink">01 · Busca en Google</p>
+      <p data-uf-detail class="mt-1.5 text-sm leading-relaxed text-body">{steps[0].detail}</p>
+    </div>
+  </div>
+</section>
+
+<script is:inline define:vars={{ uid, steps }}>
+  (function () {
+    const root = document.querySelector(`[data-uf-root="${uid}"]`);
+    if (!root) return;
+    const btns = root.querySelectorAll('[data-uf-step]');
+    const titleEl = root.querySelector('[data-uf-title]');
+    const detailEl = root.querySelector('[data-uf-detail]');
+
+    btns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-uf-step');
+        const step = steps.find((s) => s.id === id);
+        if (!step) return;
+        btns.forEach((b) => {
+          const active = b.getAttribute('data-uf-step') === id;
+          b.setAttribute('aria-pressed', active ? 'true' : 'false');
+          b.className = active
+            ? 'text-left p-3.5 rounded-lg border transition-colors cursor-pointer relative border-accent bg-accent-soft text-ink'
+            : 'text-left p-3.5 rounded-lg border transition-colors cursor-pointer relative border-line bg-canvas text-body hover:border-line-strong hover:bg-white';
+        });
+        if (titleEl) titleEl.textContent = `0${step.id} · ${step.title}`;
+        if (detailEl) detailEl.textContent = step.detail;
+      });
+    });
+  })();
+</script>

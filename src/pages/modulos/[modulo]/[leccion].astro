@@ -1,0 +1,282 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import ModuleSidebar from '../../../components/ModuleSidebar.astro';
+import LessonInteractiveSlot from '../../../components/LessonInteractiveSlot.astro';
+import { MODULES } from '../../../data/course';
+import { getLessonUrl, getModuleUrl, withBase } from '../../../utils/url';
+
+export async function getStaticPaths() {
+  const allLessons = await getCollection('lecciones');
+  const slugFromId = (id: string) => id.split('/').pop()?.replace(/\.md$/, '') ?? id;
+
+  // Build global ordered lesson list for seamless prev/next navigation across modules
+  const orderedAll = MODULES.flatMap((mod) =>
+    allLessons
+      .filter((l) => l.data.moduleSlug === mod.slug)
+      .sort((a, b) => a.data.order - b.data.order)
+      .map((entry) => ({
+        entry,
+        mod,
+        slug: slugFromId(entry.id),
+      }))
+  );
+
+  return orderedAll.map((item, globalIdx) => {
+    const moduleLessons = orderedAll
+      .filter((x) => x.mod.slug === item.mod.slug)
+      .map((x) => ({
+        slug: x.slug,
+        title: x.entry.data.title,
+        order: x.entry.data.order,
+        duration: x.entry.data.duration,
+        moduleSlug: x.mod.slug,
+      }));
+
+    return {
+      params: {
+        modulo: item.mod.slug,
+        leccion: item.slug,
+      },
+      props: {
+        entry: item.entry,
+        mod: item.mod,
+        lessonSlug: item.slug,
+        moduleLessons,
+        prevItem: globalIdx > 0 ? { moduleSlug: orderedAll[globalIdx - 1].mod.slug, slug: orderedAll[globalIdx - 1].slug, title: orderedAll[globalIdx - 1].entry.data.title } : null,
+        nextItem: globalIdx < orderedAll.length - 1 ? { moduleSlug: orderedAll[globalIdx + 1].mod.slug, slug: orderedAll[globalIdx + 1].slug, title: orderedAll[globalIdx + 1].entry.data.title } : null,
+      },
+    };
+  });
+}
+
+const { entry, mod, lessonSlug, moduleLessons, prevItem, nextItem } = Astro.props;
+const { Content } = await render(entry);
+const lessonKey = `${mod.slug}/${lessonSlug}`;
+const lessonUrl = getLessonUrl(mod.slug, lessonSlug);
+---
+
+<BaseLayout
+  title={`${entry.data.title} — Módulo ${mod.number} | Webgae UX/UI`}
+  description={entry.data.description}
+  canonicalPath={`modulos/${mod.slug}/${lessonSlug}/`}
+  ogType="article"
+>
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 lg:py-12">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+      <!-- Main Lesson Column -->
+      <article class="lg:col-span-8 min-w-0">
+        <nav aria-label="Migas de pan" class="text-xs text-muted flex flex-wrap items-center gap-1.5">
+          <a href={withBase('')} class="hover:text-ink underline underline-offset-2">Inicio</a>
+          <span aria-hidden="true">/</span>
+          <a href={withBase('temario/')} class="hover:text-ink underline underline-offset-2">Temario</a>
+          <span aria-hidden="true">/</span>
+          <a href={getModuleUrl(mod.slug)} class="hover:text-ink underline underline-offset-2">Módulo {mod.number}</a>
+          <span aria-hidden="true">/</span>
+          <span class="text-ink font-medium">Lección {entry.data.order}</span>
+        </nav>
+
+        <header class="mt-5 pb-7 border-b border-line">
+          <p class="text-xs text-muted tabular-nums">
+            Módulo {mod.number} · {mod.title}
+            <span aria-hidden="true"> · </span>
+            {entry.data.level}
+            <span aria-hidden="true"> · </span>
+            Lectura: {entry.data.duration}
+          </p>
+          <h1 class="mt-2.5 font-display text-3xl sm:text-4xl font-bold text-ink leading-tight">
+            {entry.data.title}
+          </h1>
+          <p class="mt-4 text-base sm:text-lg leading-relaxed text-body max-w-[68ch]">
+            {entry.data.summary}
+          </p>
+        </header>
+
+        <!-- Contextual Interactive Lab -->
+        {entry.data.interactiveLab !== 'none' && (
+          <div class="mt-6">
+            <LessonInteractiveSlot lab={entry.data.interactiveLab} />
+          </div>
+        )}
+
+        <!-- Markdown Lesson Body -->
+        <div class="mt-8 lesson-prose">
+          <Content />
+        </div>
+
+        <!-- Practical Exercise Block -->
+        <section class="mt-12 rounded-xl border border-line bg-white p-6 sm:p-7" aria-labelledby="ejercicio-heading">
+          <p class="text-xs font-medium text-accent">Ejercicio práctico</p>
+          <h2 id="ejercicio-heading" class="mt-1 font-display text-xl font-bold text-ink">
+            {entry.data.exercise.title}
+          </h2>
+          <p class="mt-2 text-sm text-body">
+            <strong>Objetivo:</strong> {entry.data.exercise.objective}
+          </p>
+
+          <ol class="mt-4 space-y-2.5 text-sm text-body">
+            {entry.data.exercise.steps.map((step, i) => (
+              <li class="flex items-start gap-3">
+                <span class="font-mono text-xs text-muted mt-0.5 tabular-nums shrink-0">{i + 1}.</span>
+                <span>{step}</span>
+              </li>
+            ))}
+          </ol>
+
+          <details class="mt-5 rounded-lg border border-line bg-canvas p-4 text-sm">
+            <summary class="font-semibold text-ink cursor-pointer">Ver pista orientativa</summary>
+            <p class="mt-2 text-body leading-relaxed">{entry.data.exercise.hint}</p>
+          </details>
+        </section>
+
+        <!-- Official References -->
+        {entry.data.references && entry.data.references.length > 0 && (
+          <section class="mt-8 pt-6 border-t border-line">
+            <h2 class="font-display text-sm font-semibold text-ink">Fuentes y lectura oficial recomendada</h2>
+            <ul class="mt-3 space-y-1.5 text-sm">
+              {entry.data.references.map((ref) => (
+                <li>
+                  <a href={ref.url} target="_blank" rel="noopener noreferrer" class="text-accent underline underline-offset-2 hover:text-accent-hover">
+                    {ref.label} ↗
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        <!-- Mark Completed Action -->
+        <div class="mt-10 p-5 rounded-xl border border-line bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <p id="lesson-done-status" class="font-display text-sm font-semibold text-ink">
+              ¿Has terminado esta lección?
+            </p>
+            <p class="text-xs text-muted mt-0.5">
+              Se guarda localmente en este navegador (no se sincroniza entre dispositivos).
+            </p>
+          </div>
+          <button
+            id="toggle-lesson-complete"
+            type="button"
+            data-lesson-key={lessonKey}
+            data-lesson-url={lessonUrl}
+            class="px-5 py-2.5 text-sm font-semibold rounded-lg border border-accent bg-accent text-white hover:bg-accent-hover transition-colors whitespace-nowrap shrink-0"
+          >
+            Marcar como completada
+          </button>
+        </div>
+
+        <!-- Prev / Next Navigation -->
+        <nav aria-label="Navegación entre lecciones" class="mt-8 pt-6 border-t border-line grid grid-cols-1 sm:grid-cols-2 gap-4">
+          {prevItem ? (
+            <a
+              href={getLessonUrl(prevItem.moduleSlug, prevItem.slug)}
+              class="p-4 rounded-xl border border-line bg-white hover:border-line-strong transition-colors"
+            >
+              <span class="block text-xs text-muted">← Lección anterior</span>
+              <span class="mt-1 block font-display text-sm font-semibold text-ink leading-snug">{prevItem.title}</span>
+            </a>
+          ) : (
+            <div />
+          )}
+
+          {nextItem ? (
+            <a
+              href={getLessonUrl(nextItem.moduleSlug, nextItem.slug)}
+              class="p-4 rounded-xl border border-line bg-white hover:border-line-strong transition-colors sm:text-right"
+            >
+              <span class="block text-xs text-muted">Siguiente lección →</span>
+              <span class="mt-1 block font-display text-sm font-semibold text-ink leading-snug">{nextItem.title}</span>
+            </a>
+          ) : (
+            <a
+              href={withBase('proyecto-final/')}
+              class="p-4 rounded-xl border border-accent/30 bg-accent-soft/60 hover:bg-accent-soft transition-colors sm:text-right"
+            >
+              <span class="block text-xs text-accent font-medium">Siguiente paso →</span>
+              <span class="mt-1 block font-display text-sm font-bold text-ink">Proyecto final: Clínica Dental Alameda</span>
+            </a>
+          )}
+        </nav>
+      </article>
+
+      <!-- Sidebar Column -->
+      <div class="lg:col-span-4">
+        <ModuleSidebar
+          activeModuleSlug={mod.slug}
+          activeLessonSlug={lessonSlug}
+          moduleLessons={moduleLessons}
+        />
+      </div>
+    </div>
+  </div>
+</BaseLayout>
+
+<script is:inline define:vars={{ lessonKey, lessonUrl, lessonTitle: entry.data.title, moduleTitle: `Módulo ${mod.number} · ${mod.title}` }}>
+  (function () {
+    const STORAGE_KEY = 'webgae_uxui_progress_v1';
+    const btn = document.getElementById('toggle-lesson-complete');
+    const status = document.getElementById('lesson-done-status');
+
+    function load() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+      } catch (_e) {
+        return {};
+      }
+    }
+
+    function save(data) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      } catch (_e) {
+        // ignore
+      }
+    }
+
+    // Track last visited lesson
+    const initial = load();
+    initial.lastLessonUrl = lessonUrl;
+    initial.lastLessonTitle = lessonTitle;
+    initial.lastModuleTitle = moduleTitle;
+    if (!Array.isArray(initial.completedLessons)) initial.completedLessons = [];
+    save(initial);
+
+    function syncUI(doneList) {
+      const isDone = doneList.includes(lessonKey);
+      if (btn) {
+        btn.textContent = isDone ? '✓ Lección completada' : 'Marcar como completada';
+        btn.className = isDone
+          ? 'px-5 py-2.5 text-sm font-semibold rounded-lg border border-ok/30 bg-ok-soft text-ok hover:bg-ok/15 transition-colors whitespace-nowrap shrink-0'
+          : 'px-5 py-2.5 text-sm font-semibold rounded-lg border border-accent bg-accent text-white hover:bg-accent-hover transition-colors whitespace-nowrap shrink-0';
+      }
+      if (status) {
+        status.textContent = isDone ? '¡Bien hecho! Esta lección está marcada como completada.' : '¿Has terminado esta lección?';
+      }
+      const sidebarItem = document.querySelector(`[data-sidebar-lesson="${lessonKey}"] [data-done-mark]`);
+      if (sidebarItem) {
+        if (isDone) sidebarItem.removeAttribute('hidden');
+        else sidebarItem.setAttribute('hidden', '');
+      }
+      const textEl = document.querySelector('[data-sidebar-progress-text]');
+      const barEl = document.querySelector('[data-sidebar-progress-bar]');
+      const total = 49;
+      if (textEl) textEl.textContent = `${doneList.length} de ${total} lecciones completadas`;
+      if (barEl) barEl.style.width = `${Math.min(100, Math.round((doneList.length / total) * 100))}%`;
+    }
+
+    syncUI(initial.completedLessons);
+
+    if (btn) {
+      btn.addEventListener('click', () => {
+        const current = load();
+        if (!Array.isArray(current.completedLessons)) current.completedLessons = [];
+        const idx = current.completedLessons.indexOf(lessonKey);
+        if (idx === -1) current.completedLessons.push(lessonKey);
+        else current.completedLessons.splice(idx, 1);
+        save(current);
+        syncUI(current.completedLessons);
+      });
+    }
+  })();
+</script>

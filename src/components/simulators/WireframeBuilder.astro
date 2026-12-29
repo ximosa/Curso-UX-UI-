@@ -1,0 +1,201 @@
+---
+const uid = 'sim-wf-' + Math.random().toString(36).slice(2, 7);
+
+const palette = [
+  { type: 'cabecera', label: 'Cabecera' },
+  { type: 'menu', label: 'Menú' },
+  { type: 'titulo', label: 'Título principal' },
+  { type: 'texto', label: 'Texto' },
+  { type: 'imagen', label: 'Imagen' },
+  { type: 'tarjeta', label: 'Tarjeta' },
+  { type: 'formulario', label: 'Formulario' },
+  { type: 'boton', label: 'Botón' },
+  { type: 'pie', label: 'Pie de página' },
+];
+---
+
+<section id="sim-wireframes" class="rounded-xl border border-line bg-white overflow-hidden" data-sim-wf={uid}>
+  <div class="px-5 py-4 border-b border-line bg-surface-muted/60 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+    <div>
+      <h2 class="font-display text-lg font-bold text-ink">Editor educativo de wireframes</h2>
+      <p class="text-xs text-muted mt-0.5">Añade bloques, reordénalos con teclado o ratón y comprueba la estructura antes de diseñar colores. Se guarda en local.</p>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+      <button type="button" data-sw-tpl="inicio" class="px-2.5 py-1.5 text-xs font-medium rounded-lg border border-line bg-white hover:bg-surface-muted text-body">Plantilla inicio</button>
+      <button type="button" data-sw-tpl="contacto" class="px-2.5 py-1.5 text-xs font-medium rounded-lg border border-line bg-white hover:bg-surface-muted text-body">Plantilla contacto</button>
+      <button type="button" data-sw-clear class="px-2.5 py-1.5 text-xs font-medium rounded-lg border border-err/30 text-err bg-white hover:bg-err-soft">Limpiar</button>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-12">
+    <!-- Block Palette -->
+    <div class="lg:col-span-4 p-5 border-b lg:border-b-0 lg:border-r border-line space-y-4">
+      <p class="text-xs font-semibold text-ink">Pulsa para añadir un componente:</p>
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-2 gap-2">
+        {palette.map((item) => (
+          <button
+            type="button"
+            data-sw-add={item.type}
+            class="px-3 py-2 text-left text-xs font-medium rounded-lg border border-line bg-canvas hover:bg-accent-soft hover:border-accent hover:text-accent text-ink transition-colors"
+          >
+            + {item.label}
+          </button>
+        ))}
+      </div>
+
+      <div class="pt-3 border-t border-line flex items-center justify-between gap-2">
+        <label class="inline-flex items-center gap-2 text-xs font-medium text-body cursor-pointer">
+          <input type="checkbox" data-sw-copy-toggle class="accent-accent w-4 h-4" />
+          <span>Mostrar texto orientativo real</span>
+        </label>
+      </div>
+      <p data-sw-hint class="text-xs leading-relaxed text-muted">
+        Sugerencia: empieza siempre por la cabecera o menú, sigue con título y propuesta principal, añade apoyo visual o tarjetas y cierra con un botón o formulario y el pie de página.
+      </p>
+    </div>
+
+    <!-- Wireframe Canvas -->
+    <div class="lg:col-span-8 p-5 sm:p-6 bg-canvas/80">
+      <div class="max-w-xl mx-auto rounded-xl border border-line-strong bg-white p-4 sm:p-5 min-h-[280px]">
+        <div class="flex items-center justify-between pb-3 mb-3 border-b border-dashed border-line-strong text-[11px] font-mono text-muted">
+          <span>Lienzo de estructura (página)</span>
+          <span data-sw-count class="tabular-nums">0 bloques</span>
+        </div>
+        <div data-sw-canvas class="space-y-2.5"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script is:inline define:vars={{ uid }}>
+  (function () {
+    const root = document.querySelector(`[data-sim-wf="${uid}"]`);
+    if (!root) return;
+    const canvas = root.querySelector('[data-sw-canvas]');
+    const countEl = root.querySelector('[data-sw-count]');
+    const copyToggle = root.querySelector('[data-sw-copy-toggle]');
+    const STORAGE_KEY = 'webgae_uxui_wireframe_v1';
+
+    const templates = {
+      inicio: ['cabecera', 'titulo', 'texto', 'imagen', 'tarjeta', 'boton', 'pie'],
+      contacto: ['cabecera', 'titulo', 'texto', 'formulario', 'boton', 'pie'],
+    };
+
+    const labels = {
+      cabecera: 'Cabecera',
+      menu: 'Menú',
+      titulo: 'Título principal',
+      texto: 'Texto',
+      imagen: 'Imagen',
+      tarjeta: 'Tarjeta',
+      formulario: 'Formulario',
+      boton: 'Botón',
+      pie: 'Pie de página',
+    };
+
+    const realCopy = {
+      cabecera: '<div class="flex items-center justify-between text-xs"><strong class="text-ink font-display">Marca / Logo</strong><span class="text-muted">Inicio · Servicios · Contacto</span></div>',
+      menu: '<div class="flex gap-3 text-xs text-muted"><span>Servicios</span><span>Precios</span><span>Sobre nosotros</span><span>Dudas</span></div>',
+      titulo: '<div class="font-display font-bold text-lg text-ink">Propuesta clara en una sola frase</div>',
+      texto: '<div class="text-xs text-body leading-relaxed">Explicación breve de cómo ayudas al cliente y qué problema resuelves sin rodeos.</div>',
+      imagen: '<div class="h-20 bg-slate-100 border border-dashed border-slate-300 rounded flex items-center justify-center text-xs text-muted">Fotografía o demostración real del servicio</div>',
+      tarjeta: '<div class="grid grid-cols-2 gap-2 text-[11px]"><div class="p-2.5 bg-canvas border border-line rounded"><strong class="text-ink block">Servicio A</strong><span class="text-muted">Resumen corto</span></div><div class="p-2.5 bg-canvas border border-line rounded"><strong class="text-ink block">Servicio B</strong><span class="text-muted">Resumen corto</span></div></div>',
+      formulario: '<div class="space-y-1.5 text-[11px]"><div class="p-1.5 border border-line-strong rounded bg-white text-muted">Nombre completo</div><div class="p-1.5 border border-line-strong rounded bg-white text-muted">Correo electrónico</div></div>',
+      boton: '<div class="inline-block px-4 py-2 bg-accent text-white text-xs font-semibold rounded-md">Pedir información</div>',
+      pie: '<div class="text-[11px] text-muted flex justify-between border-t border-line pt-2"><span>© Tu negocio</span><span>Aviso legal · Privacidad · Contacto</span></div>',
+    };
+
+    const wireCopy = {
+      cabecera: '<div class="flex justify-between items-center"><div class="w-20 h-3 bg-slate-300 rounded-sm"></div><div class="flex gap-1.5"><div class="w-8 h-2.5 bg-slate-200"></div><div class="w-8 h-2.5 bg-slate-200"></div></div></div>',
+      menu: '<div class="flex gap-2"><div class="w-12 h-2.5 bg-slate-200"></div><div class="w-12 h-2.5 bg-slate-200"></div><div class="w-12 h-2.5 bg-slate-200"></div><div class="w-12 h-2.5 bg-slate-200"></div></div>',
+      titulo: '<div class="h-4 w-4/5 bg-slate-400 rounded-sm"></div>',
+      texto: '<div class="space-y-1.5"><div class="h-2.5 w-full bg-slate-200"></div><div class="h-2.5 w-3/4 bg-slate-200"></div></div>',
+      imagen: '<div class="h-16 bg-slate-100 border border-dashed border-slate-300 rounded-sm flex items-center justify-center font-mono text-[10px] text-slate-500">[ IMAGEN ]</div>',
+      tarjeta: '<div class="grid grid-cols-2 gap-2"><div class="h-12 bg-slate-100 border border-slate-200 rounded-sm"></div><div class="h-12 bg-slate-100 border border-slate-200 rounded-sm"></div></div>',
+      formulario: '<div class="space-y-1.5"><div class="h-5 border border-slate-300 rounded-sm bg-white"></div><div class="h-5 border border-slate-300 rounded-sm bg-white"></div></div>',
+      boton: '<div class="h-7 w-28 bg-slate-800 rounded-sm"></div>',
+      pie: '<div class="h-6 bg-slate-100 border-t border-slate-300 flex items-center px-2 font-mono text-[10px] text-slate-500">[ PIE DE PÁGINA ]</div>',
+    };
+
+    let blocks = [];
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+      blocks = Array.isArray(saved) && saved.length > 0 ? saved : [...templates.inicio];
+    } catch (_e) {
+      blocks = [...templates.inicio];
+    }
+
+    function save() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(blocks)); } catch (_e) {}
+    }
+
+    function render() {
+      countEl.textContent = `${blocks.length} ${blocks.length === 1 ? 'bloque' : 'bloques'}`;
+      if (blocks.length === 0) {
+        canvas.innerHTML = '<p class="py-12 text-center text-xs text-muted">Lienzo vacío. Pulsa cualquier componente de la izquierda o carga una plantilla.</p>';
+        return;
+      }
+      const useReal = copyToggle.checked;
+      canvas.innerHTML = '';
+      blocks.forEach((type, idx) => {
+        const row = document.createElement('div');
+        row.className = 'p-3 rounded-lg border border-line bg-canvas/50 flex flex-col gap-2';
+        row.innerHTML = `
+          <div class="flex items-center justify-between gap-2 text-[11px]">
+            <span class="font-mono text-muted">${String(idx + 1).padStart(2, '0')} · ${labels[type] || type}</span>
+            <div class="flex items-center gap-1">
+              <button type="button" data-move-up="${idx}" aria-label="Subir ${labels[type]}" class="px-1.5 py-0.5 rounded border border-line bg-white hover:bg-surface-muted text-ink ${idx === 0 ? 'opacity-40 pointer-events-none' : ''}">↑</button>
+              <button type="button" data-move-down="${idx}" aria-label="Bajar ${labels[type]}" class="px-1.5 py-0.5 rounded border border-line bg-white hover:bg-surface-muted text-ink ${idx === blocks.length - 1 ? 'opacity-40 pointer-events-none' : ''}">↓</button>
+              <button type="button" data-remove="${idx}" aria-label="Eliminar ${labels[type]}" class="px-1.5 py-0.5 rounded border border-line bg-white hover:bg-err-soft text-err">✕</button>
+            </div>
+          </div>
+          <div>${useReal ? realCopy[type] : wireCopy[type]}</div>
+        `;
+        canvas.appendChild(row);
+      });
+
+      canvas.querySelectorAll('[data-move-up]').forEach((b) =>
+        b.addEventListener('click', () => {
+          const i = Number(b.getAttribute('data-move-up'));
+          if (i > 0) { [blocks[i - 1], blocks[i]] = [blocks[i], blocks[i - 1]]; save(); render(); }
+        })
+      );
+      canvas.querySelectorAll('[data-move-down]').forEach((b) =>
+        b.addEventListener('click', () => {
+          const i = Number(b.getAttribute('data-move-down'));
+          if (i < blocks.length - 1) { [blocks[i], blocks[i + 1]] = [blocks[i + 1], blocks[i]]; save(); render(); }
+        })
+      );
+      canvas.querySelectorAll('[data-remove]').forEach((b) =>
+        b.addEventListener('click', () => {
+          const i = Number(b.getAttribute('data-remove'));
+          blocks.splice(i, 1); save(); render();
+        })
+      );
+    }
+
+    root.querySelectorAll('[data-sw-add]').forEach((b) =>
+      b.addEventListener('click', () => {
+        blocks.push(b.getAttribute('data-sw-add'));
+        save();
+        render();
+      })
+    );
+    root.querySelectorAll('[data-sw-tpl]').forEach((b) =>
+      b.addEventListener('click', () => {
+        const key = b.getAttribute('data-sw-tpl');
+        blocks = [...templates[key]];
+        save();
+        render();
+      })
+    );
+    root.querySelector('[data-sw-clear]').addEventListener('click', () => {
+      blocks = [];
+      save();
+      render();
+    });
+    copyToggle.addEventListener('change', render);
+
+    render();
+  })();
+</script>

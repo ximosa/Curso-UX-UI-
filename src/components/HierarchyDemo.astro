@@ -1,0 +1,86 @@
+---
+const uid = 'hierarchy-demo-' + Math.random().toString(36).slice(2, 7);
+---
+
+<section class="my-8 rounded-xl border border-line bg-white overflow-hidden" data-hd-root={uid}>
+  <div class="px-5 py-4 border-b border-line bg-surface-muted/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <div>
+      <h3 class="font-display text-sm font-semibold text-ink">Laboratorio de jerarquía visual</h3>
+      <p class="text-xs text-muted mt-0.5">El mismo texto exacto, cambiando únicamente tamaño, peso, contraste y espacio.</p>
+    </div>
+    <div class="inline-flex items-center p-1 rounded-lg bg-line/70 shrink-0" role="tablist">
+      <button type="button" role="tab" aria-selected="true" data-hd-mode="flat" class="px-3 py-1.5 text-xs font-semibold rounded-md bg-white text-ink shadow-xs whitespace-nowrap">
+        Sin jerarquía
+      </button>
+      <button type="button" role="tab" aria-selected="false" data-hd-mode="structured" class="px-3 py-1.5 text-xs font-semibold rounded-md text-muted hover:text-ink whitespace-nowrap">
+        Con jerarquía
+      </button>
+    </div>
+  </div>
+
+  <div class="p-6 sm:p-8 bg-canvas/70">
+    <!-- Flat version -->
+    <div data-hd-panel="flat" class="max-w-lg mx-auto bg-white border border-line rounded-lg p-5 text-sm text-body leading-snug">
+      <p>Taller presencial · Sevilla</p>
+      <p>Fotografía con móvil para pequeños comercios</p>
+      <p>Aprende a iluminar productos, encuadrar escaparates y preparar fotos limpias para tu web y redes sociales en una sola mañana práctica.</p>
+      <p>Sábado 14 de junio · 10:00 a 13:30 · 45 €</p>
+      <p>Reservar plaza</p>
+    </div>
+
+    <!-- Structured version -->
+    <div data-hd-panel="structured" hidden class="max-w-lg mx-auto bg-white border border-line rounded-xl p-7">
+      <p class="text-xs font-medium text-muted">Taller presencial · Sevilla</p>
+      <h4 class="mt-2 font-display text-2xl font-bold text-ink leading-tight">
+        Fotografía con móvil para pequeños comercios
+      </h4>
+      <p class="mt-3 text-sm leading-relaxed text-body">
+        Aprende a iluminar productos, encuadrar escaparates y preparar fotos limpias para tu web y redes sociales en una sola mañana práctica.
+      </p>
+      <div class="mt-6 pt-5 border-t border-line flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <p class="text-xs text-muted">Sábado 14 de junio · 10:00 a 13:30</p>
+          <p class="font-display text-xl font-bold text-ink tabular-nums">45 €</p>
+        </div>
+        <span class="inline-flex items-center justify-center px-5 py-2.5 text-sm font-semibold text-white bg-accent rounded-lg whitespace-nowrap">
+          Reservar plaza
+        </span>
+      </div>
+    </div>
+
+    <p data-hd-caption class="mt-5 text-center text-xs text-muted max-w-lg mx-auto">
+      Cuando todo tiene el mismo tamaño, color y distancia, el ojo no sabe qué mirar primero y tiene que leer cada palabra para entender la oferta.
+    </p>
+  </div>
+</section>
+
+<script is:inline define:vars={{ uid }}>
+  (function () {
+    const root = document.querySelector(`[data-hd-root="${uid}"]`);
+    if (!root) return;
+    const btns = root.querySelectorAll('[data-hd-mode]');
+    const panels = root.querySelectorAll('[data-hd-panel]');
+    const caption = root.querySelector('[data-hd-caption]');
+    const captions = {
+      flat: 'Cuando todo tiene el mismo tamaño, color y distancia, el ojo no sabe qué mirar primero y tiene que leer cada palabra para entender la oferta.',
+      structured: 'Sin añadir ni una palabra extra, el título guía la entrada, la descripción queda agrupada, el precio se lee de un vistazo y la acción principal destaca con claridad.',
+    };
+    btns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const mode = btn.getAttribute('data-hd-mode');
+        btns.forEach((b) => {
+          const active = b.getAttribute('data-hd-mode') === mode;
+          b.setAttribute('aria-selected', active ? 'true' : 'false');
+          b.className = active
+            ? 'px-3 py-1.5 text-xs font-semibold rounded-md bg-white text-ink shadow-xs whitespace-nowrap'
+            : 'px-3 py-1.5 text-xs font-semibold rounded-md text-muted hover:text-ink whitespace-nowrap';
+        });
+        panels.forEach((p) => {
+          if (p.getAttribute('data-hd-panel') === mode) p.removeAttribute('hidden');
+          else p.setAttribute('hidden', '');
+        });
+        if (caption && mode) caption.textContent = captions[mode];
+      });
+    });
+  })();
+</script>

@@ -1,0 +1,150 @@
+---
+const uid = 'sim-r-' + Math.random().toString(36).slice(2, 7);
+---
+
+<section id="sim-responsive" class="rounded-xl border border-line bg-white overflow-hidden" data-sim-r={uid}>
+  <div class="px-5 py-4 border-b border-line bg-surface-muted/60 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+    <div>
+      <h2 class="font-display text-lg font-bold text-ink">Simulador de diseño responsive</h2>
+      <p class="text-xs text-muted mt-0.5">Arrastra el control de ancho o usa los tamaños rápidos para comprobar cómo fluye la interfaz.</p>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+      <div class="inline-flex items-center p-1 rounded-lg bg-line/70" role="group" aria-label="Tamaños de pantalla">
+        <button type="button" data-sr-preset="360" class="px-2.5 py-1 text-xs font-semibold rounded-md bg-white text-ink shadow-xs">Móvil 360</button>
+        <button type="button" data-sr-preset="640" class="px-2.5 py-1 text-xs font-semibold rounded-md text-muted hover:text-ink">Tablet 640</button>
+        <button type="button" data-sr-preset="960" class="px-2.5 py-1 text-xs font-semibold rounded-md text-muted hover:text-ink">Escritorio</button>
+      </div>
+      <label class="inline-flex items-center gap-2 text-xs font-medium text-body cursor-pointer pl-1">
+        <input type="checkbox" data-sr-broken class="accent-err w-4 h-4" />
+        <span>Simular web NO responsive</span>
+      </label>
+    </div>
+  </div>
+
+  <div class="p-5 sm:p-6 bg-canvas/80 space-y-5">
+    <div class="max-w-md mx-auto">
+      <label for={`${uid}-w`} class="flex justify-between text-xs font-semibold text-ink mb-1">
+        <span>Ancho de la ventana simulada</span>
+        <span data-sr-width-label class="font-mono text-muted tabular-nums">360 px · Móvil</span>
+      </label>
+      <input id={`${uid}-w`} data-sr-slider type="range" min="320" max="980" value="360" class="w-full accent-accent" />
+    </div>
+
+    <div class="flex justify-center overflow-x-auto pb-2">
+      <div data-sr-frame style="width:360px;" class="bg-white border border-line-strong rounded-xl overflow-hidden transition-[width] duration-150 shrink-0">
+        <div data-sr-inner class="p-4 space-y-4">
+          <div data-sr-nav class="pb-3 border-b border-line flex items-center justify-between gap-2">
+            <strong class="font-display text-sm text-ink whitespace-nowrap">Estudio Norte</strong>
+            <div data-sr-links class="hidden items-center gap-3 text-xs text-body whitespace-nowrap">
+              <span>Servicios</span>
+              <span>Proyectos</span>
+              <span>Equipo</span>
+              <span class="px-3 py-1 bg-accent text-white font-semibold rounded-md">Contactar</span>
+            </div>
+            <span data-sr-menu class="px-2.5 py-1 text-xs font-medium border border-line rounded-md text-ink whitespace-nowrap">Menú</span>
+          </div>
+
+          <div data-sr-hero class="grid gap-4 items-center" style="grid-template-columns: 1fr;">
+            <div class="space-y-2.5">
+              <h3 class="font-display text-lg font-bold text-ink leading-tight">Diseño de cocinas prácticas en tu barrio</h3>
+              <p class="text-xs text-body leading-relaxed">Medimos, diseñamos y montamos con presupuesto cerrado y plazo claro.</p>
+              <span data-sr-cta class="flex items-center justify-center py-2.5 px-4 bg-accent text-white text-xs font-semibold rounded-lg w-full">Pedir visita gratuita</span>
+            </div>
+            <div class="h-24 bg-accent-soft border border-accent/20 rounded-lg flex items-center justify-center text-xs font-medium text-accent">
+              Imagen de cocina
+            </div>
+          </div>
+
+          <div data-sr-grid class="grid gap-2.5 text-xs" style="grid-template-columns: 1fr;">
+            <div class="p-3 rounded-lg bg-canvas border border-line"><strong class="text-ink">Medición sin coste</strong><p class="text-muted mt-0.5">Nos adaptamos a tu horario.</p></div>
+            <div class="p-3 rounded-lg bg-canvas border border-line"><strong class="text-ink">Plano 3D previo</strong><p class="text-muted mt-0.5">Ves el resultado antes de empezar.</p></div>
+            <div class="p-3 rounded-lg bg-canvas border border-line"><strong class="text-ink">Garantía real</strong><p class="text-muted mt-0.5">Servicio postventa cercano.</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div data-sr-note class="max-w-2xl mx-auto rounded-lg border border-line bg-white p-4 text-xs sm:text-sm leading-relaxed text-body"></div>
+  </div>
+</section>
+
+<script is:inline define:vars={{ uid }}>
+  (function () {
+    const root = document.querySelector(`[data-sim-r="${uid}"]`);
+    if (!root) return;
+    const slider = root.querySelector('[data-sr-slider]');
+    const label = root.querySelector('[data-sr-width-label]');
+    const frame = root.querySelector('[data-sr-frame]');
+    const inner = root.querySelector('[data-sr-inner]');
+    const links = root.querySelector('[data-sr-links]');
+    const menu = root.querySelector('[data-sr-menu]');
+    const hero = root.querySelector('[data-sr-hero]');
+    const grid = root.querySelector('[data-sr-grid]');
+    const cta = root.querySelector('[data-sr-cta]');
+    const brokenChk = root.querySelector('[data-sr-broken]');
+    const note = root.querySelector('[data-sr-note]');
+
+    function render() {
+      const w = Number(slider.value);
+      const isBroken = brokenChk.checked;
+      const category = w < 540 ? 'Móvil' : w < 800 ? 'Tablet' : 'Escritorio';
+      label.textContent = `${w} px · ${category}`;
+      frame.style.width = `${w}px`;
+
+      if (isBroken) {
+        inner.style.width = '820px';
+        frame.style.overflowX = 'auto';
+        links.className = 'flex items-center gap-3 text-xs text-body whitespace-nowrap';
+        menu.className = 'hidden';
+        hero.style.gridTemplateColumns = '1fr 1fr';
+        grid.style.gridTemplateColumns = 'repeat(3, 1fr)';
+        cta.style.width = 'auto';
+        cta.style.display = 'inline-flex';
+        note.innerHTML = '<strong class="text-err">✕ Problema detectado (no responsive):</strong> el ancho fijo obliga a hacer scroll horizontal en pantallas pequeñas, el menú queda cortado y el usuario debe hacer zoom continuo para leer o pulsar el botón.';
+      } else {
+        inner.style.width = 'auto';
+        frame.style.overflowX = 'hidden';
+        if (w < 560) {
+          links.className = 'hidden';
+          menu.className = 'px-2.5 py-1 text-xs font-medium border border-line rounded-md text-ink whitespace-nowrap';
+          hero.style.gridTemplateColumns = '1fr';
+          grid.style.gridTemplateColumns = '1fr';
+          cta.style.width = '100%';
+          note.innerHTML = '<strong>Vista móvil (mobile first):</strong> una sola columna legible, menú compacto y botón principal a ancho completo para pulsarlo con comodidad con el pulgar.';
+        } else if (w < 800) {
+          links.className = 'flex items-center gap-3 text-xs text-body whitespace-nowrap';
+          menu.className = 'hidden';
+          hero.style.gridTemplateColumns = '1fr';
+          grid.style.gridTemplateColumns = 'repeat(2, 1fr)';
+          cta.style.width = 'auto';
+          cta.style.display = 'inline-flex';
+          note.innerHTML = '<strong>Vista tablet:</strong> los enlaces de navegación ya caben sin apretarse y los beneficios se organizan en dos columnas equilibradas.';
+        } else {
+          links.className = 'flex items-center gap-3 text-xs text-body whitespace-nowrap';
+          menu.className = 'hidden';
+          hero.style.gridTemplateColumns = '1.2fr 1fr';
+          grid.style.gridTemplateColumns = 'repeat(3, 1fr)';
+          cta.style.width = 'auto';
+          cta.style.display = 'inline-flex';
+          note.innerHTML = '<strong>Vista escritorio:</strong> el espacio horizontal permite mostrar propuesta e imagen en paralelo y los tres beneficios en una sola fila alineada.';
+        }
+      }
+    }
+
+    slider.addEventListener('input', render);
+    brokenChk.addEventListener('change', render);
+    root.querySelectorAll('[data-sr-preset]').forEach((b) => {
+      b.addEventListener('click', () => {
+        slider.value = b.getAttribute('data-sr-preset');
+        root.querySelectorAll('[data-sr-preset]').forEach((x) => {
+          x.className = x === b
+            ? 'px-2.5 py-1 text-xs font-semibold rounded-md bg-white text-ink shadow-xs'
+            : 'px-2.5 py-1 text-xs font-semibold rounded-md text-muted hover:text-ink';
+        });
+        render();
+      });
+    });
+
+    render();
+  })();
+</script>

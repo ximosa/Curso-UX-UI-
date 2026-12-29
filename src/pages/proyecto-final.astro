@@ -1,0 +1,137 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { FINAL_PROJECT_BRIEF, FINAL_PROJECT_STEPS } from '../data/finalProject';
+import { withBase } from '../utils/url';
+import clinicImg from '../assets/images/final_project_clinic_1798540184677.jpg';
+---
+
+<BaseLayout
+  title="Proyecto final UX/UI: Clínica Dental Alameda — Webgae"
+  description="Guía paso a paso para completar el proyecto final del curso UX/UI: investigación, arquitectura, personas, wireframes, diseño visual, accesibilidad y testing."
+  canonicalPath="proyecto-final/"
+>
+  <section class="border-b border-line bg-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+        <div class="lg:col-span-7">
+          <p class="text-xs font-medium text-muted">Práctica integradora · 9 fases guiadas</p>
+          <h1 class="mt-2 font-display text-3xl sm:text-4xl font-bold text-ink leading-tight">
+            Proyecto final: {FINAL_PROJECT_BRIEF.company}
+          </h1>
+          <p class="mt-4 text-base leading-relaxed text-body">
+            {FINAL_PROJECT_BRIEF.situation}
+          </p>
+          <p class="mt-3 text-base leading-relaxed text-ink font-medium">
+            <strong>Tu objetivo:</strong> {FINAL_PROJECT_BRIEF.goal}
+          </p>
+          <p id="project-progress-label" class="mt-5 text-xs font-semibold text-accent tabular-nums">
+            0 de {FINAL_PROJECT_STEPS.length} fases completadas (guardado localmente)
+          </p>
+        </div>
+
+        <div class="lg:col-span-5">
+          <div class="rounded-xl overflow-hidden border border-line bg-surface-muted aspect-[4/3]">
+            <img
+              src={clinicImg.src}
+              width={clinicImg.width}
+              height={clinicImg.height}
+              alt="Recepción luminosa de la clínica dental propuesta para el proyecto final"
+              class="w-full h-full object-cover"
+            />
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-6">
+    {FINAL_PROJECT_STEPS.map((step) => (
+      <article class="rounded-xl border border-line bg-white p-6 sm:p-7 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+          <div>
+            <p class="font-mono text-xs text-muted tabular-nums">Fase {step.number} · Entregable: {step.deliverable}</p>
+            <h2 class="mt-1 font-display text-xl font-bold text-ink">{step.title}</h2>
+          </div>
+          <label class="inline-flex items-center gap-2 text-xs font-semibold text-body cursor-pointer shrink-0 pt-1">
+            <input type="checkbox" data-proj-step={step.number} class="w-4 h-4 accent-ok rounded" />
+            <span>Completada</span>
+          </label>
+        </div>
+
+        <p class="text-sm sm:text-base leading-relaxed text-body">{step.guide}</p>
+
+        <div class="rounded-lg border border-line bg-canvas p-4">
+          <p class="text-xs font-semibold text-ink">Criterios de evaluación</p>
+          <ul class="mt-2 space-y-1 text-sm text-body list-disc pl-5">
+            {step.evaluationCriteria.map((c) => <li>{c}</li>)}
+          </ul>
+        </div>
+
+        <details class="rounded-lg border border-line bg-surface-muted/50 p-4 text-sm">
+          <summary class="font-semibold text-accent cursor-pointer">Ver solución orientativa</summary>
+          <p class="mt-2 leading-relaxed text-body">{step.exampleOutput}</p>
+        </details>
+      </article>
+    ))}
+
+    <div class="pt-6 border-t border-line flex flex-wrap items-center justify-between gap-4">
+      <p class="text-sm text-body">
+        Cuando termines las 9 fases, habrás construido un caso de estudio realista listo para presentar en tu portfolio.
+      </p>
+      <a
+        href={withBase('evaluacion/')}
+        class="inline-flex items-center justify-center px-5 py-2.5 text-sm font-semibold text-white bg-accent hover:bg-accent-hover rounded-lg transition-colors whitespace-nowrap"
+      >
+        Ir a autoevaluación →
+      </a>
+    </div>
+  </section>
+</BaseLayout>
+
+<script is:inline define:vars={{ totalSteps: FINAL_PROJECT_STEPS.length }}>
+  (function () {
+    const STORAGE_KEY = 'webgae_uxui_progress_v1';
+    const label = document.getElementById('project-progress-label');
+
+    function load() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+      } catch (_e) {
+        return {};
+      }
+    }
+
+    function save(data) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      } catch (_e) {
+        // ignore
+      }
+    }
+
+    const data = load();
+    if (!Array.isArray(data.completedProjectSteps)) data.completedProjectSteps = [];
+
+    function syncLabel(list) {
+      if (label) {
+        label.textContent = `${list.length} de ${totalSteps} fases completadas (guardado localmente)`;
+      }
+    }
+
+    document.querySelectorAll('[data-proj-step]').forEach((cb) => {
+      const id = cb.getAttribute('data-proj-step');
+      cb.checked = id ? data.completedProjectSteps.includes(id) : false;
+      cb.addEventListener('change', () => {
+        const cur = load();
+        if (!Array.isArray(cur.completedProjectSteps)) cur.completedProjectSteps = [];
+        const i = cur.completedProjectSteps.indexOf(id);
+        if (cb.checked && i === -1) cur.completedProjectSteps.push(id);
+        if (!cb.checked && i !== -1) cur.completedProjectSteps.splice(i, 1);
+        save(cur);
+        syncLabel(cur.completedProjectSteps);
+      });
+    });
+
+    syncLabel(data.completedProjectSteps);
+  })();
+</script>

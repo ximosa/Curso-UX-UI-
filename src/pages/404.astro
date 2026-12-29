@@ -1,0 +1,26 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { withBase } from '../utils/url';
+---
+
+<BaseLayout
+  title="Página no encontrada — Webgae UX/UI"
+  description="No encontramos la página solicitada. Regresa al inicio o explora el temario completo del curso gratuito de UX/UI."
+  canonicalPath="404/"
+>
+  <section class="max-w-2xl mx-auto px-4 sm:px-6 py-20 text-center">
+    <p class="font-mono text-sm text-muted">Error 404</p>
+    <h1 class="mt-2 font-display text-3xl font-bold text-ink">No hemos encontrado esta página</h1>
+    <p class="mt-3 text-base text-body">
+      Puede que la dirección haya cambiado o contenga una errata. Desde aquí puedes volver al inicio o consultar el temario completo.
+    </p>
+    <div class="mt-8 flex flex-wrap justify-center gap-3">
+      <a href={withBase('')} class="px-5 py-2.5 text-sm font-semibold text-white bg-accent hover:bg-accent-hover rounded-lg transition-colors">
+        Ir al inicio
+      </a>
+      <a href={withBase('temario/')} class="px-5 py-2.5 text-sm font-semibold text-ink bg-white border border-line-strong hover:bg-surface-muted rounded-lg transition-colors">
+        Ver temario
+      </a>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,148 @@
+---
+import type { ModuleQuiz } from '../data/moduleQuizzes';
+
+interface Props {
+  quiz: ModuleQuiz;
+  moduleTitle: string;
+}
+
+const { quiz, moduleTitle } = Astro.props;
+const quizId = `mod-${quiz.moduleSlug}`;
+---
+
+<section class="rounded-xl border border-line bg-white overflow-hidden" data-mq-id={quizId}>
+  <div class="px-5 py-4 border-b border-line bg-surface-muted/60 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+    <div>
+      <h2 class="font-display text-lg font-bold text-ink">Evaluación del módulo: {moduleTitle}</h2>
+      <p class="text-xs text-muted mt-0.5">Selecciona una respuesta en cada pregunta para ver por qué es adecuada y qué fallo tienen las demás.</p>
+    </div>
+    <p data-mq-score class="text-xs font-mono font-semibold text-muted tabular-nums shrink-0">Sin responder</p>
+  </div>
+
+  <div class="px-5 py-4 bg-canvas/60 border-b border-line text-sm text-body">
+    <strong class="text-ink">Resumen clave:</strong> {quiz.summary}
+  </div>
+
+  <div class="divide-y divide-line">
+    {quiz.questions.map((q, qi) => (
+      <fieldset class="p-5 sm:p-6 space-y-3" data-mq-q={qi} data-mq-correct={q.correctIndex}>
+        <legend class="space-y-1">
+          <span class="block text-xs font-medium text-muted">
+            Pregunta {String(qi + 1).padStart(2, '0')} · {q.type}
+          </span>
+          <span class="block font-display text-base font-semibold text-ink leading-snug">
+            {q.question}
+          </span>
+        </legend>
+
+        <div class="space-y-2 pt-1">
+          {q.options.map((opt, oi) => (
+            <label class="flex items-start gap-3 p-3 rounded-lg border border-line hover:bg-canvas cursor-pointer transition-colors">
+              <input
+                type="radio"
+                name={`${quizId}-${q.id}`}
+                value={oi}
+                class="mt-1 accent-accent shrink-0"
+              />
+              <span class="text-sm text-body leading-snug">{opt.text}</span>
+            </label>
+          ))}
+        </div>
+
+        <div data-mq-feedback hidden class="rounded-lg border p-3.5 text-sm space-y-1.5"></div>
+      </fieldset>
+    ))}
+  </div>
+
+  <div class="px-5 py-4 border-t border-line bg-surface-muted/40 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-3">
+      <button
+        type="button"
+        data-mq-submit
+        class="px-4 py-2 text-sm font-semibold text-white bg-accent hover:bg-accent-hover rounded-lg transition-colors"
+      >
+        Corregir evaluación
+      </button>
+      <button
+        type="button"
+        data-mq-reset
+        class="px-3.5 py-2 text-sm font-medium text-body border border-line bg-white hover:bg-surface-muted rounded-lg transition-colors"
+      >
+        Reintentar
+      </button>
+    </div>
+    <p class="text-xs text-muted">Se guarda localmente en este navegador (<code class="font-mono">localStorage</code>).</p>
+  </div>
+</section>
+
+<script is:inline define:vars={{ quizId, questions: quiz.questions, moduleSlug: quiz.moduleSlug }}>
+  (function () {
+    const root = document.querySelector(`[data-mq-id="${quizId}"]`);
+    if (!root) return;
+    const scoreEl = root.querySelector('[data-mq-score]');
+    const submitBtn = root.querySelector('[data-mq-submit]');
+    const resetBtn = root.querySelector('[data-mq-reset]');
+    const fieldsets = root.querySelectorAll('fieldset[data-mq-q]');
+    const STORAGE_KEY = 'webgae_uxui_progress_v1';
+
+    function load() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch (_e) { return {}; }
+    }
+    function saveScore(correct, total) {
+      try {
+        const d = load();
+        d.moduleQuizzes = d.moduleQuizzes || {};
+        d.moduleQuizzes[moduleSlug] = { correct, total };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(d));
+      } catch (_e) {}
+    }
+
+    const prev = load().moduleQuizzes?.[moduleSlug];
+    if (prev && scoreEl) {
+      scoreEl.textContent = `Último intento: ${prev.correct} / ${prev.total}`;
+    }
+
+    submitBtn.addEventListener('click', () => {
+      let correct = 0;
+      let answered = 0;
+      fieldsets.forEach((fs, idx) => {
+        const q = questions[idx];
+        const selected = fs.querySelector('input[type="radio"]:checked');
+        const fb = fs.querySelector('[data-mq-feedback]');
+        if (!selected) {
+          fb.hidden = false;
+          fb.className = 'rounded-lg border border-warn/30 bg-warn-soft p-3.5 text-sm text-warn font-medium';
+          fb.textContent = 'Elige una opción para ver la explicación.';
+          return;
+        }
+        answered++;
+        const chosen = Number(selected.value);
+        const isOk = chosen === q.correctIndex;
+        if (isOk) correct++;
+
+        const chosenNote = q.options[chosen].feedback;
+        const correctNote = q.options[q.correctIndex].feedback;
+
+        fb.hidden = false;
+        fb.className = isOk
+          ? 'rounded-lg border border-ok/30 bg-ok-soft p-3.5 text-sm space-y-1.5 text-ink'
+          : 'rounded-lg border border-err/30 bg-err-soft p-3.5 text-sm space-y-1.5 text-ink';
+        fb.innerHTML = isOk
+          ? `<p><strong class="text-ok">✓ Correcto.</strong> ${chosenNote}</p>`
+          : `<p><strong class="text-err">✕ Tu elección:</strong> ${chosenNote}</p><p><strong class="text-ok">✓ Por qué funciona la opción correcta:</strong> ${correctNote}</p>`;
+      });
+
+      scoreEl.textContent = `${correct} / ${questions.length} aciertos`;
+      if (answered > 0) saveScore(correct, questions.length);
+    });
+
+    resetBtn.addEventListener('click', () => {
+      fieldsets.forEach((fs) => {
+        fs.querySelectorAll('input[type="radio"]').forEach((r) => (r.checked = false));
+        const fb = fs.querySelector('[data-mq-feedback]');
+        if (fb) fb.hidden = true;
+      });
+      scoreEl.textContent = 'Sin responder';
+    });
+  })();
+</script>

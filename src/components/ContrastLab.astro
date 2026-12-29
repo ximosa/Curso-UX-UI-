@@ -1,0 +1,128 @@
+---
+const uid = 'cl-lab-' + Math.random().toString(36).slice(2, 7);
+---
+
+<section class="my-8 rounded-xl border border-line bg-white overflow-hidden" data-cl-root={uid}>
+  <div class="px-5 py-4 border-b border-line bg-surface-muted/60">
+    <h3 class="font-display text-sm font-semibold text-ink">Comprobador interactivo de contraste WCAG</h3>
+    <p class="text-xs text-muted mt-0.5">Prueba combinaciones de texto y fondo y verifica al instante si cumplen WCAG AA (4,5:1 normal · 3:1 grande) y AAA (7:1).</p>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-2">
+    <div class="p-5 sm:p-6 space-y-5 border-b lg:border-b-0 lg:border-r border-line">
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <label for={`${uid}-fg`} class="block text-xs font-semibold text-ink mb-1.5">Color del texto</label>
+          <div class="flex items-center gap-2">
+            <input id={`${uid}-fg`} data-cl-fg type="color" value="#0f172a" class="w-10 h-10 rounded border border-line cursor-pointer bg-white" />
+            <span data-cl-fg-hex class="font-mono text-xs text-body uppercase">#0F172A</span>
+          </div>
+        </div>
+        <div>
+          <label for={`${uid}-bg`} class="block text-xs font-semibold text-ink mb-1.5">Color del fondo</label>
+          <div class="flex items-center gap-2">
+            <input id={`${uid}-bg`} data-cl-bg type="color" value="#ffffff" class="w-10 h-10 rounded border border-line cursor-pointer bg-white" />
+            <span data-cl-bg-hex class="font-mono text-xs text-body uppercase">#FFFFFF</span>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <span class="block text-xs font-semibold text-ink mb-2">Combinaciones rápidas para probar</span>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" data-cl-preset="#94a3b8|#ffffff" class="px-2.5 py-1.5 text-xs rounded-md border border-line hover:bg-surface-muted text-body">Gris claro (falla)</button>
+          <button type="button" data-cl-preset="#475569|#ffffff" class="px-2.5 py-1.5 text-xs rounded-md border border-line hover:bg-surface-muted text-body">Gris pizarra (AA/AAA)</button>
+          <button type="button" data-cl-preset="#ffffff|#1d4ed8" class="px-2.5 py-1.5 text-xs rounded-md border border-line hover:bg-surface-muted text-body">Blanco sobre azul</button>
+          <button type="button" data-cl-preset="#fef08a|#0f172a" class="px-2.5 py-1.5 text-xs rounded-md border border-line hover:bg-surface-muted text-body">Amarillo sobre oscuro</button>
+        </div>
+      </div>
+
+      <div class="pt-3 border-t border-line flex items-baseline justify-between gap-4">
+        <span class="text-xs text-muted">Relación de contraste</span>
+        <span data-cl-ratio class="font-display text-3xl font-bold text-ink tabular-nums">17,85:1</span>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+        <div data-cl-aa-normal class="p-2.5 rounded-lg border font-medium">AA texto normal</div>
+        <div data-cl-aa-large class="p-2.5 rounded-lg border font-medium">AA texto grande</div>
+        <div data-cl-aaa-normal class="p-2.5 rounded-lg border font-medium">AAA texto normal</div>
+      </div>
+    </div>
+
+    <div class="p-6 sm:p-8 flex items-center justify-center bg-canvas/60">
+      <div data-cl-preview class="w-full rounded-xl p-6 border border-line" style="background:#ffffff;color:#0f172a;">
+        <p class="font-display text-2xl font-bold leading-tight">Lectura cómoda para todas las personas</p>
+        <p class="mt-3 text-sm leading-relaxed">
+          Un buen contraste no solo ayuda a quienes tienen baja visión: también permite leer una web con luz solar en la calle o en una pantalla con poco brillo.
+        </p>
+        <p class="mt-4 text-xs opacity-90">Ejemplo de texto secundario y notas de formulario.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script is:inline define:vars={{ uid }}>
+  (function () {
+    const root = document.querySelector(`[data-cl-root="${uid}"]`);
+    if (!root) return;
+    const fgInput = root.querySelector('[data-cl-fg]');
+    const bgInput = root.querySelector('[data-cl-bg]');
+    const fgHex = root.querySelector('[data-cl-fg-hex]');
+    const bgHex = root.querySelector('[data-cl-bg-hex]');
+    const ratioEl = root.querySelector('[data-cl-ratio]');
+    const preview = root.querySelector('[data-cl-preview]');
+    const aaNormal = root.querySelector('[data-cl-aa-normal]');
+    const aaLarge = root.querySelector('[data-cl-aa-large]');
+    const aaaNormal = root.querySelector('[data-cl-aaa-normal]');
+
+    function lum(hex) {
+      const clean = hex.replace('#', '');
+      const r = parseInt(clean.slice(0, 2), 16) / 255;
+      const g = parseInt(clean.slice(2, 4), 16) / 255;
+      const b = parseInt(clean.slice(4, 6), 16) / 255;
+      const fn = (c) => (c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
+      return 0.2126 * fn(r) + 0.7152 * fn(g) + 0.0722 * fn(b);
+    }
+
+    function setBadge(el, label, pass) {
+      if (!el) return;
+      el.textContent = `${pass ? '✓' : '✕'} ${label}: ${pass ? 'Cumple' : 'No cumple'}`;
+      el.className = pass
+        ? 'p-2.5 rounded-lg border border-ok/30 bg-ok-soft text-ok font-semibold'
+        : 'p-2.5 rounded-lg border border-err/30 bg-err-soft text-err font-semibold';
+    }
+
+    function update() {
+      const fg = fgInput.value;
+      const bg = bgInput.value;
+      if (fgHex) fgHex.textContent = fg.toUpperCase();
+      if (bgHex) bgHex.textContent = bg.toUpperCase();
+      if (preview) {
+        preview.style.color = fg;
+        preview.style.backgroundColor = bg;
+      }
+      const l1 = lum(fg);
+      const l2 = lum(bg);
+      const ratio = (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+      if (ratioEl) ratioEl.textContent = `${ratio.toFixed(2).replace('.', ',')}:1`;
+      setBadge(aaNormal, 'AA normal', ratio >= 4.5);
+      setBadge(aaLarge, 'AA grande', ratio >= 3.0);
+      setBadge(aaaNormal, 'AAA normal', ratio >= 7.0);
+    }
+
+    fgInput.addEventListener('input', update);
+    bgInput.addEventListener('input', update);
+    root.querySelectorAll('[data-cl-preset]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const [fg, bg] = (btn.getAttribute('data-cl-preset') || '').split('|');
+        if (fg && bg) {
+          fgInput.value = fg;
+          bgInput.value = bg;
+          update();
+        }
+      });
+    });
+
+    update();
+  })();
+</script>

@@ -1,0 +1,342 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { withBase } from '../utils/url';
+---
+
+<BaseLayout
+  title="Biblioteca de componentes UX/UI interactiva — Webgae"
+  description="Explora 12 componentes esenciales de interfaz (botones, formularios, tarjetas, menús, modales, alertas, errores, carga, pestañas y acordeones) con ejemplos correctos, errores y accesibilidad."
+  canonicalPath="componentes/"
+>
+  <section class="border-b border-line bg-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-14">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div class="max-w-2xl">
+          <p class="text-xs font-medium text-muted">Referencia práctica · 12 patrones interactivos</p>
+          <h1 class="mt-2 font-display text-3xl sm:text-4xl font-bold text-ink">Biblioteca de componentes UX/UI</h1>
+          <p class="mt-3 text-base text-body">
+            Cada patrón incluye demostración funcional, cuándo usarlo, errores habituales, ejemplo correcto frente a incorrecto y criterios básicos de accesibilidad.
+          </p>
+        </div>
+        <a href={withBase('temario/')} class="text-sm font-semibold text-accent hover:text-accent-hover underline underline-offset-4 whitespace-nowrap shrink-0">
+          ← Volver al temario
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-8">
+    <!-- 1. Botones (con controles de estado, tamaño y color) -->
+    <article class="rounded-xl border border-line bg-white p-6 space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <p class="text-xs text-muted">01 · Acción</p>
+          <h2 class="font-display text-xl font-bold text-ink">Botones</h2>
+        </div>
+        <div class="flex flex-wrap gap-2 text-xs">
+          <select id="lib-btn-size" aria-label="Tamaño de botón" class="px-2.5 py-1.5 border border-line-strong rounded-md bg-white text-ink">
+            <option value="sm">Pequeño</option>
+            <option value="md" selected>Estándar (44 px)</option>
+            <option value="lg">Grande</option>
+          </select>
+          <select id="lib-btn-color" aria-label="Color de botón" class="px-2.5 py-1.5 border border-line-strong rounded-md bg-white text-ink">
+            <option value="#1d4ed8">Azul primario</option>
+            <option value="#0f172a">Grafito</option>
+            <option value="#047857">Verde confirmar</option>
+            <option value="#b91c1c">Rojo destructivo</option>
+          </select>
+          <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 border border-line rounded-md cursor-pointer">
+            <input type="checkbox" id="lib-btn-disabled" class="accent-accent" />
+            <span>Deshabilitado</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="p-6 rounded-lg bg-canvas border border-line flex flex-wrap items-center gap-4">
+        <button id="lib-btn-demo" type="button" class="px-5 py-2.5 text-sm font-semibold text-white rounded-lg transition-all" style="background:#1d4ed8;min-height:44px;">
+          Guardar cambios
+        </button>
+        <button type="button" class="px-4 py-2.5 text-sm font-semibold text-ink bg-white border border-line-strong rounded-lg hover:bg-surface-muted transition-colors">
+          Cancelar
+        </button>
+        <span id="lib-btn-feedback" class="text-xs text-muted">Pulsa el botón principal para probar respuesta visual.</span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+        <div>
+          <p class="font-semibold text-ok text-xs">✓ Buenas prácticas y ejemplo correcto</p>
+          <p class="mt-1 text-body">Un solo botón primario por bloque, texto de acción claro («Reservar cita») y altura cómoda (≥ 44 px en móvil). Usa <code class="px-1 py-0.5 rounded bg-surface-muted font-mono text-[12px]">&lt;button&gt;</code> real con foco visible.</p>
+        </div>
+        <div>
+          <p class="font-semibold text-err text-xs">✕ Errores habituales</p>
+          <p class="mt-1 text-body">Usar textos vagos («Enviar», «Clic»), tres botones primarios compitiendo o crear botones con <code class="px-1 py-0.5 rounded bg-surface-muted font-mono text-[12px]">&lt;div&gt;</code> sin soporte de teclado.</p>
+        </div>
+      </div>
+    </article>
+
+    <!-- 2 & 3. Formularios y Campos de entrada -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <article class="rounded-xl border border-line bg-white p-6 space-y-4">
+        <div>
+          <p class="text-xs text-muted">02 · Captura de datos</p>
+          <h2 class="font-display text-xl font-bold text-ink">Formularios</h2>
+        </div>
+        <form id="lib-form-demo" class="p-4 rounded-lg bg-canvas border border-line space-y-3" novalidate>
+          <div>
+            <label for="lib-name" class="block text-xs font-semibold text-ink mb-1">Nombre</label>
+            <input id="lib-name" type="text" placeholder="Ej. Laura Gómez" class="w-full px-3 py-2 text-sm bg-white border border-line-strong rounded-lg text-ink" />
+          </div>
+          <div>
+            <label for="lib-email" class="block text-xs font-semibold text-ink mb-1">Correo electrónico</label>
+            <input id="lib-email" type="email" placeholder="laura@ejemplo.es" class="w-full px-3 py-2 text-sm bg-white border border-line-strong rounded-lg text-ink" />
+          </div>
+          <button type="submit" class="px-4 py-2 text-sm font-semibold text-white bg-accent hover:bg-accent-hover rounded-lg">Probar envío</button>
+          <p id="lib-form-msg" hidden class="text-xs font-medium"></p>
+        </form>
+        <p class="text-xs text-body leading-relaxed">
+          <strong class="text-ink">Accesibilidad:</strong> una columna, <code class="px-1 py-0.5 rounded bg-surface-muted font-mono text-[11px]">&lt;label&gt;</code> asociado por <code class="px-1 py-0.5 rounded bg-surface-muted font-mono text-[11px]">for</code>/<code class="px-1 py-0.5 rounded bg-surface-muted font-mono text-[11px]">id</code>, sin borrar los datos escritos al fallar.
+        </p>
+      </article>
+
+      <article class="rounded-xl border border-line bg-white p-6 space-y-4">
+        <div>
+          <p class="text-xs text-muted">03 · Control elemental</p>
+          <h2 class="font-display text-xl font-bold text-ink">Campos de entrada (inputs)</h2>
+        </div>
+        <div class="p-4 rounded-lg bg-canvas border border-line space-y-3 text-xs">
+          <div>
+            <label for="lib-inp-ok" class="block font-semibold text-ink mb-1">Correcto: etiqueta visible + ayuda</label>
+            <input id="lib-inp-ok" type="tel" autocomplete="tel" placeholder="612 345 678" class="w-full px-3 py-2 text-sm bg-white border border-line-strong rounded-lg text-ink" />
+            <p class="mt-1 text-muted">Solo lo usamos para avisarte si cambia tu cita.</p>
+          </div>
+          <div class="pt-2 border-t border-line">
+            <p class="font-semibold text-err mb-1">✕ Incorrecto: placeholder como única etiqueta</p>
+            <input type="text" readonly placeholder="Introduce aquí tu número sin espacios*" class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg text-slate-400" />
+          </div>
+        </div>
+        <p class="text-xs text-body leading-relaxed">
+          <strong class="text-ink">Clave:</strong> borde con contraste suficiente (<code class="px-1 py-0.5 rounded bg-surface-muted font-mono text-[11px]">3:1</code>) y <code class="px-1 py-0.5 rounded bg-surface-muted font-mono text-[11px]">type</code> adecuado (<code class="px-1 py-0.5 rounded bg-surface-muted font-mono text-[11px]">email</code>, <code class="px-1 py-0.5 rounded bg-surface-muted font-mono text-[11px]">tel</code>) para teclados móviles.
+        </p>
+      </article>
+    </div>
+
+    <!-- 4. Tarjetas & 5-6. Menús / Barras de navegación -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <article class="rounded-xl border border-line bg-white p-6 space-y-4">
+        <div>
+          <p class="text-xs text-muted">04 · Agrupación</p>
+          <h2 class="font-display text-xl font-bold text-ink">Tarjetas (cards)</h2>
+        </div>
+        <div class="p-5 rounded-xl border border-line bg-canvas/50">
+          <p class="text-xs text-muted">Nivel principiante · 15 min</p>
+          <h3 class="mt-1 font-display text-base font-bold text-ink">Fundamentos de jerarquía visual</h3>
+          <p class="mt-1.5 text-sm text-body">Ordena tamaño, peso, contraste y aire para guiar el recorrido del lector.</p>
+          <a href={withBase('laboratorio/#sim-jerarquia')} class="mt-3 inline-block text-xs font-semibold text-accent underline underline-offset-2">Abrir simulador →</a>
+        </div>
+        <p class="text-xs text-body leading-relaxed">
+          <strong class="text-ok">Correcto:</strong> un tema por tarjeta y pocos elementos. <strong class="text-err">Evitar:</strong> anidar tres bordes dentro de bordes o llenar la parte superior de etiquetas de colores.
+        </p>
+      </article>
+
+      <article class="rounded-xl border border-line bg-white p-6 space-y-4">
+        <div>
+          <p class="text-xs text-muted">05–06 · Orientación</p>
+          <h2 class="font-display text-xl font-bold text-ink">Menús y barras de navegación</h2>
+        </div>
+        <div class="p-4 rounded-lg bg-canvas border border-line space-y-3">
+          <div class="bg-white border border-line rounded-lg px-4 py-2.5 flex items-center justify-between gap-2 text-xs">
+            <strong class="font-display text-ink">MiAcademia</strong>
+            <div class="flex items-center gap-3 text-body">
+              <span class="border-b-2 border-accent font-semibold text-ink">Cursos</span>
+              <span>Guías</span>
+              <span>Contacto</span>
+            </div>
+          </div>
+          <p class="text-[11px] text-muted">Estado actual marcado con <code class="px-1 py-0.5 rounded bg-surface-muted font-mono text-[11px]">aria-current="page"</code> y subrayado visible (no solo color).</p>
+        </div>
+        <p class="text-xs text-body leading-relaxed">
+          <strong class="text-ok">Correcto:</strong> 4–6 enlaces claros en una línea. <strong class="text-err">Evitar:</strong> menús de 12 opciones o desplegables muy profundos que se cierran al rozar.
+        </p>
+      </article>
+    </div>
+
+    <!-- 7. Modales & 8-9. Alertas / Mensajes de error -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <article class="rounded-xl border border-line bg-white p-6 space-y-4">
+        <div>
+          <p class="text-xs text-muted">07 · Diálogo enfocado</p>
+          <h2 class="font-display text-xl font-bold text-ink">Modales (ventanas de diálogo)</h2>
+        </div>
+        <div class="p-4 rounded-lg bg-canvas border border-line flex items-center justify-between gap-3">
+          <p class="text-xs text-body">Usa un modal real <code class="px-1 py-0.5 rounded bg-surface-muted font-mono text-[11px]">&lt;dialog&gt;</code> solo para decisiones puntuales (nunca nada más entrar a la web).</p>
+          <button type="button" id="lib-open-modal" class="px-3.5 py-2 text-xs font-semibold text-white bg-accent hover:bg-accent-hover rounded-lg whitespace-nowrap shrink-0">
+            Abrir modal
+          </button>
+        </div>
+        <dialog id="lib-demo-dialog" class="m-auto w-full max-w-md rounded-xl border border-line bg-white p-6 shadow-xl backdrop:bg-slate-900/45">
+          <h3 class="font-display text-lg font-bold text-ink">Confirmar acción</h3>
+          <p class="mt-2 text-sm text-body leading-relaxed">
+            Este diálogo nativo se puede cerrar pulsando la tecla <kbd class="px-1.5 py-0.5 text-xs bg-surface-muted border border-line rounded">Esc</kbd> o el botón inferior.
+          </p>
+          <div class="mt-5 flex justify-end gap-2">
+            <button type="button" id="lib-close-modal" class="px-4 py-2 text-sm font-semibold text-ink border border-line-strong rounded-lg hover:bg-surface-muted">Cerrar</button>
+          </div>
+        </dialog>
+        <p class="text-xs text-body leading-relaxed">
+          <strong class="text-ink">Accesibilidad:</strong> debe poder cerrarse con <kbd class="px-1 py-0.5 text-[11px] bg-surface-muted border border-line rounded">Esc</kbd>, atrapar el foco dentro y devolverlo al botón de origen al cerrar.
+        </p>
+      </article>
+
+      <article class="rounded-xl border border-line bg-white p-6 space-y-4">
+        <div>
+          <p class="text-xs text-muted">08–09 · Feedback y fallos</p>
+          <h2 class="font-display text-xl font-bold text-ink">Alertas y mensajes de error</h2>
+        </div>
+        <div class="space-y-2.5 text-xs">
+          <div role="status" class="p-3 rounded-lg border border-ok/30 bg-ok-soft text-ink"><strong class="text-ok">✓ Guardado:</strong> Tus preferencias se han actualizado en este navegador.</div>
+          <div role="alert" class="p-3 rounded-lg border border-err/30 bg-err-soft text-ink"><strong class="text-err">✕ Error en correo:</strong> Falta el dominio final (por ejemplo, <code class="px-1 py-0.5 rounded bg-white/80 font-mono text-[11px]">.es</code> o <code class="px-1 py-0.5 rounded bg-white/80 font-mono text-[11px]">.com</code>).</div>
+          <div class="p-3 rounded-lg border border-warn/30 bg-warn-soft text-ink"><strong class="text-warn">▲ Aviso:</strong> Los datos guardados aquí no se sincronizan con otros dispositivos.</div>
+        </div>
+        <p class="text-xs text-body leading-relaxed">
+          <strong class="text-ink">Regla clave:</strong> icono + palabra + color accesible. Nunca uses solo color ni códigos numéricos crípticos.
+        </p>
+      </article>
+    </div>
+
+    <!-- 10. Indicadores de carga & 11-12. Pestañas y Acordeones -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <article class="rounded-xl border border-line bg-white p-6 space-y-4">
+        <div>
+          <p class="text-xs text-muted">10 · Espera transparente</p>
+          <h2 class="font-display text-xl font-bold text-ink">Indicadores de carga</h2>
+        </div>
+        <div class="p-4 rounded-lg bg-canvas border border-line space-y-3">
+          <button id="lib-load-btn" type="button" class="px-4 py-2 text-sm font-semibold text-white bg-accent hover:bg-accent-hover rounded-lg">
+            Simular guardado (1,5 s)
+          </button>
+          <div id="lib-skeleton" hidden class="space-y-2 pt-1" aria-live="polite">
+            <p class="text-xs text-muted">Cargando contenido…</p>
+            <div class="h-3 w-3/4 bg-line rounded animate-pulse"></div>
+            <div class="h-3 w-1/2 bg-line rounded animate-pulse"></div>
+          </div>
+          <p id="lib-load-done" hidden class="text-xs font-semibold text-ok">✓ Operación completada correctamente.</p>
+        </div>
+        <p class="text-xs text-body leading-relaxed">
+          Evita dejar pantallas en blanco sin aviso. En acciones breves muestra «Guardando…» en el propio botón y respeta <code class="px-1 py-0.5 rounded bg-surface-muted font-mono text-[11px]">prefers-reduced-motion</code>.
+        </p>
+      </article>
+
+      <article class="rounded-xl border border-line bg-white p-6 space-y-4">
+        <div>
+          <p class="text-xs text-muted">11–12 · Revelación progresiva</p>
+          <h2 class="font-display text-xl font-bold text-ink">Pestañas y acordeones</h2>
+        </div>
+        <!-- Accessible Tabs -->
+        <div class="space-y-2">
+          <div class="inline-flex p-1 rounded-lg bg-surface-muted border border-line" role="tablist" aria-label="Ejemplo de pestañas">
+            <button type="button" role="tab" aria-selected="true" data-lib-tab="t1" class="px-3 py-1.5 text-xs font-semibold rounded-md bg-white text-ink shadow-xs">Pestañas</button>
+            <button type="button" role="tab" aria-selected="false" data-lib-tab="t2" class="px-3 py-1.5 text-xs font-semibold rounded-md text-muted hover:text-ink">Cuándo usar</button>
+          </div>
+          <div data-lib-tabpanel="t1" class="text-xs text-body p-3 rounded-lg bg-canvas border border-line">
+            Útiles para alternar entre vistas hermanas del mismo tema sin saturar la pantalla.
+          </div>
+          <div data-lib-tabpanel="t2" hidden class="text-xs text-body p-3 rounded-lg bg-canvas border border-line">
+            No escondas pasos obligatorios de un formulario ni información crítica dentro de pestañas poco visibles.
+          </div>
+        </div>
+        <!-- Native Accessible Accordion -->
+        <details class="rounded-lg border border-line bg-canvas p-3 text-xs">
+          <summary class="font-semibold text-ink cursor-pointer">Ejemplo de acordeón nativo (&lt;details&gt;): ¿por qué es buena opción?</summary>
+          <p class="mt-2 text-body leading-relaxed">Funciona con teclado, lectores de pantalla y sin una sola línea de JavaScript. Ideal para dudas frecuentes.</p>
+        </details>
+      </article>
+    </div>
+  </section>
+</BaseLayout>
+
+<script is:inline>
+  (function () {
+    // 1. Button lab
+    const btnDemo = document.getElementById('lib-btn-demo');
+    const btnSize = document.getElementById('lib-btn-size');
+    const btnColor = document.getElementById('lib-btn-color');
+    const btnDisabled = document.getElementById('lib-btn-disabled');
+    const btnFeedback = document.getElementById('lib-btn-feedback');
+
+    function syncBtn() {
+      if (!btnDemo) return;
+      const size = btnSize.value;
+      btnDemo.style.minHeight = size === 'sm' ? '36px' : size === 'lg' ? '52px' : '44px';
+      btnDemo.style.padding = size === 'sm' ? '6px 14px' : size === 'lg' ? '12px 28px' : '10px 20px';
+      btnDemo.style.backgroundColor = btnColor.value;
+      btnDemo.disabled = btnDisabled.checked;
+      btnDemo.style.opacity = btnDisabled.checked ? '0.45' : '1';
+      btnDemo.style.cursor = btnDisabled.checked ? 'not-allowed' : 'pointer';
+    }
+    btnSize?.addEventListener('change', syncBtn);
+    btnColor?.addEventListener('change', syncBtn);
+    btnDisabled?.addEventListener('change', syncBtn);
+    btnDemo?.addEventListener('click', () => {
+      if (btnFeedback) btnFeedback.textContent = '✓ Acción ejecutada: confirmación visual inmediata.';
+    });
+
+    // 2. Form validation demo
+    const form = document.getElementById('lib-form-demo');
+    const formMsg = document.getElementById('lib-form-msg');
+    form?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const email = document.getElementById('lib-email').value.trim();
+      const name = document.getElementById('lib-name').value.trim();
+      formMsg.hidden = false;
+      if (!name || !email.includes('@') || !email.includes('.')) {
+        formMsg.className = 'text-xs font-medium text-err';
+        formMsg.textContent = '✕ Revisa tu nombre y escribe un correo válido (ejemplo: laura@ejemplo.es). Conservamos lo escrito.';
+      } else {
+        formMsg.className = 'text-xs font-medium text-ok';
+        formMsg.textContent = `✓ Todo correcto, ${name}. En una web real aquí verías el resumen de confirmación.`;
+      }
+    });
+
+    // 7. Native dialog modal
+    const dialog = document.getElementById('lib-demo-dialog');
+    document.getElementById('lib-open-modal')?.addEventListener('click', () => dialog?.showModal());
+    document.getElementById('lib-close-modal')?.addEventListener('click', () => dialog?.close());
+
+    // 10. Loading state demo
+    const loadBtn = document.getElementById('lib-load-btn');
+    const skeleton = document.getElementById('lib-skeleton');
+    const loadDone = document.getElementById('lib-load-done');
+    loadBtn?.addEventListener('click', () => {
+      loadBtn.disabled = true;
+      loadBtn.textContent = 'Guardando…';
+      loadDone.hidden = true;
+      skeleton.hidden = false;
+      setTimeout(() => {
+        skeleton.hidden = true;
+        loadDone.hidden = false;
+        loadBtn.disabled = false;
+        loadBtn.textContent = 'Simular guardado (1,5 s)';
+      }, 1500);
+    });
+
+    // 11. Tabs demo
+    const tabs = document.querySelectorAll('[data-lib-tab]');
+    const panels = document.querySelectorAll('[data-lib-tabpanel]');
+    tabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const target = tab.getAttribute('data-lib-tab');
+        tabs.forEach((t) => {
+          const active = t === tab;
+          t.setAttribute('aria-selected', active ? 'true' : 'false');
+          t.className = active
+            ? 'px-3 py-1.5 text-xs font-semibold rounded-md bg-white text-ink shadow-xs'
+            : 'px-3 py-1.5 text-xs font-semibold rounded-md text-muted hover:text-ink';
+        });
+        panels.forEach((p) => {
+          if (p.getAttribute('data-lib-tabpanel') === target) p.removeAttribute('hidden');
+          else p.setAttribute('hidden', '');
+        });
+      });
+    });
+  })();
+</script>

@@ -1,0 +1,63 @@
+---
+import { withBase } from '../utils/url';
+import { SITE } from '../data/course';
+---
+
+<footer class="mt-auto border-t border-line bg-white">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-14">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10">
+      <div class="sm:col-span-2 lg:col-span-1">
+        <a href={withBase('')} class="font-display font-bold text-lg text-ink">
+          {SITE.brand}
+        </a>
+        <p class="mt-3 text-sm leading-relaxed text-muted max-w-xs">
+          Academia interactiva gratuita para aprender UX/UI desde cero, editada por{' '}
+          <a href={SITE.ownerUrl} class="text-accent underline underline-offset-2 hover:text-accent-hover" rel="noopener">
+            {SITE.ownerName}
+          </a>.
+        </p>
+      </div>
+
+      <div>
+        <h2 class="font-display text-sm font-semibold text-ink">Academia y práctica</h2>
+        <ul class="mt-3 space-y-2 text-sm text-muted">
+          <li><a href={withBase('temario/')} class="hover:text-ink transition-colors">Temario completo</a></li>
+          <li><a href={withBase('laboratorio/')} class="hover:text-ink transition-colors">Laboratorio UX/UI</a></li>
+          <li><a href={withBase('componentes/')} class="hover:text-ink transition-colors">Biblioteca de componentes</a></li>
+          <li><a href={withBase('retos/')} class="hover:text-ink transition-colors">Retos prácticos</a></li>
+          <li><a href={withBase('proyecto-final/')} class="hover:text-ink transition-colors">Proyecto final</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h2 class="font-display text-sm font-semibold text-ink">Apoyo y evaluación</h2>
+        <ul class="mt-3 space-y-2 text-sm text-muted">
+          <li><a href={withBase('presentacion/')} class="hover:text-ink transition-colors">Presentación y objetivos</a></li>
+          <li><a href={withBase('ejercicios/')} class="hover:text-ink transition-colors">Ejercicios por módulo</a></li>
+          <li><a href={withBase('evaluacion/')} class="hover:text-ink transition-colors">Evaluación y progreso</a></li>
+          <li><a href={withBase('glosario/')} class="hover:text-ink transition-colors">Glosario UX/UI</a></li>
+          <li><a href={withBase('recursos/')} class="hover:text-ink transition-colors">Recursos y herramientas</a></li>
+          <li><a href={withBase('sobre-webgae/')} class="hover:text-ink transition-colors">Sobre Webgae</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h2 class="font-display text-sm font-semibold text-ink">Progreso y privacidad</h2>
+        <p class="mt-3 text-sm leading-relaxed text-muted">
+          Sin registro ni bases de datos. Todo tu avance se guarda localmente en este navegador mediante
+          <code class="font-mono text-xs bg-surface-muted px-1 py-0.5 rounded text-ink">localStorage</code> y no se sincroniza entre dispositivos.
+        </p>
+        <p class="mt-3 text-sm">
+          <a href={SITE.ownerUrl} class="font-medium text-accent hover:text-accent-hover underline underline-offset-2" rel="noopener">
+            Visitar webgae.com
+          </a>
+        </p>
+      </div>
+    </div>
+
+    <div class="mt-10 pt-6 border-t border-line flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-muted">
+      <p>© {new Date().getFullYear()} {SITE.ownerName}. Academia interactiva gratuita de UX/UI en español.</p>
+      <p>Construido con Astro, HTML semántico y JavaScript ligero.</p>
+    </div>
+  </div>
+</footer>

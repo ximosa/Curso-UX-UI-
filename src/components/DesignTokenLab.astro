@@ -1,0 +1,157 @@
+---
+const uid = 'dt-lab-' + Math.random().toString(36).slice(2, 7);
+---
+
+<section class="my-8 rounded-xl border border-line bg-white overflow-hidden" data-dt-root={uid}>
+  <div class="px-5 py-4 border-b border-line bg-surface-muted/60">
+    <h3 class="font-display text-sm font-semibold text-ink">Laboratorio de design tokens y estilo visual</h3>
+    <p class="text-xs text-muted mt-0.5">Modifica color principal, tipografía, espaciado y radio de bordes para comprobar cómo cambia la personalidad de una interfaz.</p>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-5">
+    <!-- Controls -->
+    <div class="lg:col-span-2 p-5 border-b lg:border-b-0 lg:border-r border-line space-y-5 bg-white">
+      <div>
+        <span class="block text-xs font-semibold text-ink mb-2">Color de acción</span>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" data-dt-accent="#1d4ed8" class="px-3 py-1.5 text-xs font-medium rounded-md border border-accent bg-accent-soft text-accent">Azul</button>
+          <button type="button" data-dt-accent="#0f766e" class="px-3 py-1.5 text-xs font-medium rounded-md border border-line text-body hover:border-line-strong">Verde petróleo</button>
+          <button type="button" data-dt-accent="#b45309" class="px-3 py-1.5 text-xs font-medium rounded-md border border-line text-body hover:border-line-strong">Ámbar</button>
+          <button type="button" data-dt-accent="#0f172a" class="px-3 py-1.5 text-xs font-medium rounded-md border border-line text-body hover:border-line-strong">Grafito</button>
+        </div>
+      </div>
+
+      <div>
+        <span class="block text-xs font-semibold text-ink mb-2">Carácter tipográfico</span>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" data-dt-font="sans" class="px-3 py-1.5 text-xs font-medium rounded-md border border-accent bg-accent-soft text-accent">Sans geométrica</button>
+          <button type="button" data-dt-font="serif" class="px-3 py-1.5 text-xs font-medium rounded-md border border-line text-body hover:border-line-strong">Editorial serif</button>
+          <button type="button" data-dt-font="mono" class="px-3 py-1.5 text-xs font-medium rounded-md border border-line text-body hover:border-line-strong">Técnica mono</button>
+        </div>
+      </div>
+
+      <div>
+        <label for={`${uid}-radius`} class="flex items-center justify-between text-xs font-semibold text-ink mb-1.5">
+          <span>Radio de bordes</span>
+          <span data-dt-radius-val class="font-mono text-muted tabular-nums">10 px</span>
+        </label>
+        <input id={`${uid}-radius`} data-dt-radius type="range" min="0" max="20" value="10" class="w-full accent-accent" />
+      </div>
+
+      <div>
+        <label for={`${uid}-pad`} class="flex items-center justify-between text-xs font-semibold text-ink mb-1.5">
+          <span>Espaciado interno</span>
+          <span data-dt-pad-val class="font-mono text-muted tabular-nums">24 px</span>
+        </label>
+        <input id={`${uid}-pad`} data-dt-pad type="range" min="14" max="36" value="24" class="w-full accent-accent" />
+      </div>
+
+      <pre class="rounded-lg bg-ink text-slate-100 p-3 text-[11px] font-mono overflow-x-auto leading-relaxed"><code data-dt-code></code></pre>
+    </div>
+
+    <!-- Live preview -->
+    <div class="lg:col-span-3 p-6 sm:p-8 bg-canvas/80 flex items-center justify-center">
+      <div
+        data-dt-preview
+        style="--demo-accent:#1d4ed8;--demo-radius:10px;--demo-pad:24px;--demo-font:var(--font-display);"
+        class="w-full max-w-sm bg-white border border-line"
+      >
+        <p class="text-xs text-muted">Curso presencial · Valencia</p>
+        <h4 data-dt-heading class="mt-1.5 text-xl font-bold text-ink leading-snug">
+          Taller de fotografía de producto
+        </h4>
+        <p class="mt-2 text-sm text-body leading-relaxed">
+          Prepara imágenes nítidas y honestas para tu tienda online usando luz natural y un fondo sencillo.
+        </p>
+        <div class="mt-5 flex items-center justify-between gap-3">
+          <span class="font-display font-bold text-lg text-ink tabular-nums">65 €</span>
+          <button
+            type="button"
+            data-dt-btn
+            class="px-4 py-2 text-sm font-semibold text-white cursor-default"
+            style="background:var(--demo-accent);border-radius:calc(var(--demo-radius) * 0.7);"
+          >
+            Reservar plaza
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script is:inline define:vars={{ uid }}>
+  (function () {
+    const root = document.querySelector(`[data-dt-root="${uid}"]`);
+    if (!root) return;
+    const preview = root.querySelector('[data-dt-preview]');
+    const heading = root.querySelector('[data-dt-heading]');
+    const code = root.querySelector('[data-dt-code]');
+    const radiusInput = root.querySelector('[data-dt-radius]');
+    const padInput = root.querySelector('[data-dt-pad]');
+    const radiusVal = root.querySelector('[data-dt-radius-val]');
+    const padVal = root.querySelector('[data-dt-pad-val]');
+
+    let accent = '#1d4ed8';
+    let font = 'sans';
+    let radius = 10;
+    let pad = 24;
+
+    const fontStacks = {
+      sans: '"Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif',
+      serif: 'Georgia, "Times New Roman", serif',
+      mono: '"IBM Plex Mono", ui-monospace, monospace',
+    };
+
+    function apply() {
+      if (!preview || !heading || !code) return;
+      preview.style.setProperty('--demo-accent', accent);
+      preview.style.borderRadius = `${radius}px`;
+      preview.style.padding = `${pad}px`;
+      heading.style.fontFamily = fontStacks[font];
+      if (radiusVal) radiusVal.textContent = `${radius} px`;
+      if (padVal) padVal.textContent = `${pad} px`;
+      code.textContent = `:root {\n  --color-action: ${accent};\n  --font-heading: ${font};\n  --radius-card: ${radius}px;\n  --space-card: ${pad}px;\n}`;
+    }
+
+    root.querySelectorAll('[data-dt-accent]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        accent = btn.getAttribute('data-dt-accent') || '#1d4ed8';
+        root.querySelectorAll('[data-dt-accent]').forEach((b) => {
+          const active = b === btn;
+          b.className = active
+            ? 'px-3 py-1.5 text-xs font-medium rounded-md border border-accent bg-accent-soft text-accent'
+            : 'px-3 py-1.5 text-xs font-medium rounded-md border border-line text-body hover:border-line-strong';
+        });
+        apply();
+      });
+    });
+
+    root.querySelectorAll('[data-dt-font]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        font = btn.getAttribute('data-dt-font') || 'sans';
+        root.querySelectorAll('[data-dt-font]').forEach((b) => {
+          const active = b === btn;
+          b.className = active
+            ? 'px-3 py-1.5 text-xs font-medium rounded-md border border-accent bg-accent-soft text-accent'
+            : 'px-3 py-1.5 text-xs font-medium rounded-md border border-line text-body hover:border-line-strong';
+        });
+        apply();
+      });
+    });
+
+    if (radiusInput) {
+      radiusInput.addEventListener('input', () => {
+        radius = Number(radiusInput.value);
+        apply();
+      });
+    }
+    if (padInput) {
+      padInput.addEventListener('input', () => {
+        pad = Number(padInput.value);
+        apply();
+      });
+    }
+
+    apply();
+  })();
+</script>

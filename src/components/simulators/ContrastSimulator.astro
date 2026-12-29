@@ -1,0 +1,197 @@
+---
+const uid = 'sim-c-' + Math.random().toString(36).slice(2, 7);
+---
+
+<section id="sim-contraste" class="rounded-xl border border-line bg-white overflow-hidden" data-sim-c={uid}>
+  <div class="px-5 py-4 border-b border-line bg-surface-muted/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <div>
+      <h2 class="font-display text-lg font-bold text-ink">Simulador de contraste y accesibilidad WCAG</h2>
+      <p class="text-xs text-muted mt-0.5">Cálculo exacto según la fórmula de luminancia relativa sRGB de WCAG 2.2, con recomendación automática si falla.</p>
+    </div>
+    <button type="button" data-sc-swap class="px-3 py-1.5 text-xs font-semibold rounded-lg border border-line bg-white text-ink hover:bg-surface-muted transition-colors whitespace-nowrap shrink-0">
+      ⇄ Invertir colores
+    </button>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-12">
+    <div class="lg:col-span-5 p-5 border-b lg:border-b-0 lg:border-r border-line space-y-5">
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <label for={`${uid}-fg`} class="block text-xs font-semibold text-ink mb-1.5">Color del texto</label>
+          <div class="flex items-center gap-2">
+            <input id={`${uid}-fg`} data-sc-fg type="color" value="#0f172a" class="w-10 h-10 rounded border border-line cursor-pointer shrink-0" />
+            <input type="text" data-sc-fg-txt value="#0F172A" aria-label="Código hexadecimal de texto" class="w-full px-2.5 py-2 text-xs font-mono border border-line-strong rounded-md uppercase text-ink bg-white" maxlength="7" />
+          </div>
+        </div>
+        <div>
+          <label for={`${uid}-bg`} class="block text-xs font-semibold text-ink mb-1.5">Color del fondo</label>
+          <div class="flex items-center gap-2">
+            <input id={`${uid}-bg`} data-sc-bg type="color" value="#ffffff" class="w-10 h-10 rounded border border-line cursor-pointer shrink-0" />
+            <input type="text" data-sc-bg-txt value="#FFFFFF" aria-label="Código hexadecimal de fondo" class="w-full px-2.5 py-2 text-xs font-mono border border-line-strong rounded-md uppercase text-ink bg-white" maxlength="7" />
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap gap-1.5">
+        <button type="button" data-sc-preset="#94a3b8|#ffffff" class="px-2.5 py-1.5 text-xs rounded-md border border-line bg-canvas text-body hover:bg-surface-muted">Gris débil (falla)</button>
+        <button type="button" data-sc-preset="#1d4ed8|#eff6ff" class="px-2.5 py-1.5 text-xs rounded-md border border-line bg-canvas text-body hover:bg-surface-muted">Azul sobre hielo</button>
+        <button type="button" data-sc-preset="#f8fafc|#0f172a" class="px-2.5 py-1.5 text-xs rounded-md border border-line bg-canvas text-body hover:bg-surface-muted">Modo oscuro</button>
+        <button type="button" data-sc-preset="#fbbf24|#ffffff" class="px-2.5 py-1.5 text-xs rounded-md border border-line bg-canvas text-body hover:bg-surface-muted">Amarillo (falla)</button>
+      </div>
+
+      <div class="pt-4 border-t border-line flex items-baseline justify-between">
+        <span class="text-xs font-medium text-muted">Contraste calculado</span>
+        <span data-sc-ratio class="font-display text-3xl font-bold text-ink tabular-nums">17,85:1</span>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+        <div data-sc-badge="aa-n" class="p-2.5 rounded-lg border font-semibold"></div>
+        <div data-sc-badge="aaa-n" class="p-2.5 rounded-lg border font-semibold"></div>
+        <div data-sc-badge="aa-l" class="p-2.5 rounded-lg border font-semibold"></div>
+        <div data-sc-badge="ui" class="p-2.5 rounded-lg border font-semibold"></div>
+      </div>
+
+      <div data-sc-advice class="rounded-lg border border-line bg-canvas p-3.5 text-xs leading-relaxed text-body space-y-2">
+        <p data-sc-advice-text></p>
+        <button type="button" data-sc-autofix hidden class="px-3 py-1.5 text-xs font-semibold rounded-md bg-accent text-white hover:bg-accent-hover transition-colors">
+          Aplicar corrección sugerida
+        </button>
+      </div>
+    </div>
+
+    <div class="lg:col-span-7 p-6 sm:p-8 bg-canvas/70 flex items-center justify-center">
+      <div data-sc-preview class="w-full rounded-xl p-6 sm:p-8 border border-line space-y-4">
+        <p class="text-xs opacity-90">Vista previa real de interfaz</p>
+        <h3 class="font-display text-2xl sm:text-3xl font-bold leading-tight">
+          Texto grande y titular legible
+        </h3>
+        <p class="text-sm sm:text-base leading-relaxed">
+          Este párrafo comprueba cómo se lee el texto normal con la combinación seleccionada. En exteriores con luz solar o monitores sencillos, un contraste insuficiente fatiga rápidamente la vista.
+        </p>
+        <div class="pt-2 flex flex-wrap items-center gap-3">
+          <span class="px-4 py-2 text-sm font-semibold rounded-lg border border-current">Botón de ejemplo</span>
+          <span class="text-xs underline underline-offset-4">Enlace de ejemplo</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script is:inline define:vars={{ uid }}>
+  (function () {
+    const root = document.querySelector(`[data-sim-c="${uid}"]`);
+    if (!root) return;
+    const fgPicker = root.querySelector('[data-sc-fg]');
+    const bgPicker = root.querySelector('[data-sc-bg]');
+    const fgTxt = root.querySelector('[data-sc-fg-txt]');
+    const bgTxt = root.querySelector('[data-sc-bg-txt]');
+    const ratioEl = root.querySelector('[data-sc-ratio]');
+    const preview = root.querySelector('[data-sc-preview]');
+    const adviceText = root.querySelector('[data-sc-advice-text]');
+    const autofixBtn = root.querySelector('[data-sc-autofix]');
+    let suggestedFg = null;
+
+    function hexToRgb(hex) {
+      const c = hex.replace('#', '');
+      return [parseInt(c.slice(0, 2), 16), parseInt(c.slice(2, 4), 16), parseInt(c.slice(4, 6), 16)];
+    }
+
+    function rgbToHex(r, g, b) {
+      return '#' + [r, g, b].map((x) => Math.max(0, Math.min(255, Math.round(x))).toString(16).padStart(2, '0')).join('');
+    }
+
+    function relLum(hex) {
+      const [r, g, b] = hexToRgb(hex).map((v) => v / 255);
+      const t = (c) => (c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
+      return 0.2126 * t(r) + 0.7152 * t(g) + 0.0722 * t(b);
+    }
+
+    function contrast(a, b) {
+      const l1 = relLum(a);
+      const l2 = relLum(b);
+      return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+    }
+
+    function findAccessibleFg(fg, bg) {
+      const bgL = relLum(bg);
+      const darken = bgL > 0.4;
+      let [r, g, b] = hexToRgb(fg);
+      for (let i = 0; i < 60; i++) {
+        const candidate = rgbToHex(r, g, b);
+        if (contrast(candidate, bg) >= 4.6) return candidate;
+        if (darken) { r -= 6; g -= 6; b -= 6; } else { r += 6; g += 6; b += 6; }
+      }
+      return darken ? '#0f172a' : '#ffffff';
+    }
+
+    function badge(key, label, pass) {
+      const el = root.querySelector(`[data-sc-badge="${key}"]`);
+      if (!el) return;
+      el.textContent = `${pass ? '✓' : '✕'} ${label}: ${pass ? 'Cumple' : 'Falla'}`;
+      el.className = pass
+        ? 'p-2.5 rounded-lg border border-ok/30 bg-ok-soft text-ok font-semibold'
+        : 'p-2.5 rounded-lg border border-err/30 bg-err-soft text-err font-semibold';
+    }
+
+    function update() {
+      const fg = fgPicker.value;
+      const bg = bgPicker.value;
+      fgTxt.value = fg.toUpperCase();
+      bgTxt.value = bg.toUpperCase();
+      preview.style.color = fg;
+      preview.style.backgroundColor = bg;
+
+      const ratio = contrast(fg, bg);
+      ratioEl.textContent = `${ratio.toFixed(2).replace('.', ',')}:1`;
+      badge('aa-n', 'AA texto normal (4,5:1)', ratio >= 4.5);
+      badge('aaa-n', 'AAA texto normal (7:1)', ratio >= 7);
+      badge('aa-l', 'AA texto grande (3:1)', ratio >= 3);
+      badge('ui', 'Controles / bordes (3:1)', ratio >= 3);
+
+      if (ratio >= 7) {
+        adviceText.textContent = 'Excelente legibilidad: supera tanto el estándar AA como el nivel AAA para texto normal.';
+        autofixBtn.hidden = true;
+        suggestedFg = null;
+      } else if (ratio >= 4.5) {
+        adviceText.textContent = 'Combinación válida para la mayoría de webs profesionales (cumple WCAG AA en texto normal y grande).';
+        autofixBtn.hidden = true;
+        suggestedFg = null;
+      } else {
+        suggestedFg = findAccessibleFg(fg, bg);
+        adviceText.textContent = `Contraste insuficiente (${ratio.toFixed(2).replace('.', ',')}:1). Recomendación: ${relLum(bg) > 0.4 ? 'oscurece el texto' : 'aclara el texto'} hacia ${suggestedFg.toUpperCase()} para alcanzar al menos 4,5:1.`;
+        autofixBtn.hidden = false;
+      }
+    }
+
+    const isHex = (v) => /^#[0-9a-fA-F]{6}$/.test(v.trim());
+    fgPicker.addEventListener('input', update);
+    bgPicker.addEventListener('input', update);
+    fgTxt.addEventListener('input', () => { if (isHex(fgTxt.value)) { fgPicker.value = fgTxt.value; update(); } });
+    bgTxt.addEventListener('input', () => { if (isHex(bgTxt.value)) { bgPicker.value = bgTxt.value; update(); } });
+
+    root.querySelector('[data-sc-swap]').addEventListener('click', () => {
+      const tmp = fgPicker.value;
+      fgPicker.value = bgPicker.value;
+      bgPicker.value = tmp;
+      update();
+    });
+
+    root.querySelectorAll('[data-sc-preset]').forEach((b) => {
+      b.addEventListener('click', () => {
+        const [f, bg] = (b.getAttribute('data-sc-preset') || '').split('|');
+        fgPicker.value = f;
+        bgPicker.value = bg;
+        update();
+      });
+    });
+
+    autofixBtn.addEventListener('click', () => {
+      if (suggestedFg) {
+        fgPicker.value = suggestedFg;
+        update();
+      }
+    });
+
+    update();
+  })();
+</script>

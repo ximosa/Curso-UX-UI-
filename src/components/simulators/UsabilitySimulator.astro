@@ -1,0 +1,161 @@
+---
+const uid = 'sim-us-' + Math.random().toString(36).slice(2, 7);
+
+const issues = [
+  { id: 'nav', title: 'Navegación confusa', detail: 'Ocho enlaces mezclados con jerga interna («Área 2», «Miscelánea») que no dicen dónde están servicios ni contacto.' },
+  { id: 'contrast', title: 'Contraste insuficiente', detail: 'El titular gris claro sobre fondo gris pálido dificulta muchísimo la lectura, especialmente en móvil.' },
+  { id: 'options', title: 'Exceso de opciones iguales', detail: 'Cuatro botones del mismo peso compiten entre sí y frenan la decisión principal (Ley de Hick).' },
+  { id: 'button', title: 'Botón poco visible y vago', detail: 'El texto «Clic» en un botón pequeño gris no explica qué ocurrirá al pulsarlo.' },
+  { id: 'text', title: 'Texto difícil de leer', detail: 'Un párrafo denso sin respiro visual ni frases escaneables cansa al visitante.' },
+  { id: 'form', title: 'Formulario demasiado largo', detail: 'Pide datos innecesarios (DNI, segundo apellido, fax) para una simple primera consulta.' },
+  { id: 'error', title: 'Mensaje de error poco claro', detail: '«Error 402: entrada inválida» no indica qué campo falla ni cómo corregirlo.' },
+];
+---
+
+<section id="sim-usabilidad" class="rounded-xl border border-line bg-white overflow-hidden" data-sim-us={uid}>
+  <div class="px-5 py-4 border-b border-line bg-surface-muted/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <div>
+      <h2 class="font-display text-lg font-bold text-ink">Simulador de auditoría de usabilidad</h2>
+      <p class="text-xs text-muted mt-0.5">Identifica los 7 problemas presentes en esta pantalla de ejemplo. Puntuación meramente educativa, no es una auditoría profesional real.</p>
+    </div>
+    <div class="inline-flex items-center p-1 rounded-lg bg-line/70 shrink-0" role="tablist">
+      <button type="button" role="tab" aria-selected="true" data-su-tab="audit" class="px-3 py-1.5 text-xs font-semibold rounded-md bg-white text-ink shadow-xs whitespace-nowrap">Detectar fallos</button>
+      <button type="button" role="tab" aria-selected="false" data-su-tab="fixed" class="px-3 py-1.5 text-xs font-semibold rounded-md text-muted hover:text-ink whitespace-nowrap">Ver propuesta mejorada</button>
+    </div>
+  </div>
+
+  <div data-su-panel="audit" class="grid grid-cols-1 lg:grid-cols-12">
+    <div class="lg:col-span-7 p-5 sm:p-6 bg-canvas/80 border-b lg:border-b-0 lg:border-r border-line space-y-4">
+      <p class="text-xs text-muted">Marca los problemas que observes en la maqueta inferior:</p>
+      <div class="rounded-xl border border-line-strong bg-white p-4 space-y-4">
+        <div class="p-2 rounded bg-slate-50 border border-dashed border-slate-300 flex flex-wrap gap-2 text-[11px] text-slate-600">
+          <strong>Asesoría X</strong>
+          <span>Inicio</span><span>Área 2</span><span>Misc.</span><span>Interno</span><span>Docs</span><span>Prensa</span><span>FAQ2</span>
+        </div>
+
+        <div class="space-y-1.5">
+          <p class="font-display text-lg font-bold text-slate-300">Soluciones globales integradas</p>
+          <p class="text-[11px] leading-tight text-slate-500">
+            Nuestra organización multidisciplinar ejecuta procesos de optimización transversal orientados a maximizar sinergias operativas mediante metodologías holísticas aplicables a todo tipo de clientes que requieran soporte corporativo integral en cualquier territorio.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <span class="px-2.5 py-1 text-[11px] bg-slate-200 text-slate-500 rounded">Clic</span>
+          <span class="px-2.5 py-1 text-[11px] bg-slate-200 text-slate-500 rounded">Info</span>
+          <span class="px-2.5 py-1 text-[11px] bg-slate-200 text-slate-500 rounded">Ver</span>
+          <span class="px-2.5 py-1 text-[11px] bg-slate-200 text-slate-500 rounded">PDF</span>
+        </div>
+
+        <div class="p-3 rounded bg-slate-50 border border-line space-y-2 text-[11px]">
+          <div class="grid grid-cols-2 gap-1.5">
+            <input readonly placeholder="Nombre*" class="px-2 py-1 border border-slate-300 bg-white rounded" />
+            <input readonly placeholder="Apellido 2*" class="px-2 py-1 border border-slate-300 bg-white rounded" />
+            <input readonly placeholder="DNI/NIF*" class="px-2 py-1 border border-slate-300 bg-white rounded" />
+            <input readonly placeholder="Fax*" class="px-2 py-1 border border-slate-300 bg-white rounded" />
+          </div>
+          <p class="text-err font-semibold">Error 402: entrada inválida.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="lg:col-span-5 p-5 sm:p-6 space-y-3">
+      <div class="flex items-center justify-between gap-2 pb-2 border-b border-line">
+        <span class="text-xs font-semibold text-ink">Checklist de hallazgos</span>
+        <span data-su-score class="text-xs font-mono font-semibold text-accent tabular-nums">0 / 7 detectados</span>
+      </div>
+      <div class="space-y-2">
+        {issues.map((issue) => (
+          <label class="flex items-start gap-2.5 p-2.5 rounded-lg border border-line hover:bg-canvas cursor-pointer transition-colors">
+            <input type="checkbox" data-su-issue={issue.id} class="mt-0.5 accent-ok w-4 h-4 shrink-0" />
+            <div class="text-xs">
+              <strong class="block text-ink">{issue.title}</strong>
+              <span data-su-detail={issue.id} hidden class="block mt-1 text-body leading-relaxed">{issue.detail}</span>
+            </div>
+          </label>
+        ))}
+      </div>
+      <button type="button" data-su-reveal class="w-full py-2 text-xs font-semibold text-ink border border-line-strong rounded-lg hover:bg-surface-muted transition-colors">
+        Mostrar explicación de todos los fallos
+      </button>
+    </div>
+  </div>
+
+  <div data-su-panel="fixed" hidden class="p-6 sm:p-8 bg-canvas/70">
+    <div class="max-w-2xl mx-auto rounded-xl border border-line bg-white p-6 space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-line">
+        <strong class="font-display text-sm text-ink">Asesoría Fiscal Clara</strong>
+        <div class="flex items-center gap-4 text-xs text-body">
+          <span>Servicios</span><span>Tarifas</span><span>Dudas</span>
+          <span class="px-3 py-1.5 bg-accent text-white font-semibold rounded-md">Pedir consulta</span>
+        </div>
+      </div>
+      <div class="space-y-2">
+        <h3 class="font-display text-2xl font-bold text-ink">Llevamos tus impuestos sin complicaciones</h3>
+        <p class="text-sm text-body leading-relaxed">Atendemos a autónomos y pequeños negocios en España. Te avisamos antes de cada plazo y resolvemos tus dudas por correo o teléfono.</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-4">
+        <span class="px-5 py-2.5 bg-accent text-white text-sm font-semibold rounded-lg">Reservar primera consulta gratuita</span>
+        <span class="text-sm text-ink underline underline-offset-4">Ver qué incluye</span>
+      </div>
+      <div class="pt-4 border-t border-line max-w-md space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-ink mb-1">Nombre</label>
+          <input readonly value="Javier Ruiz" class="w-full px-3 py-2 text-sm border border-line-strong rounded-lg bg-white text-ink" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-ink mb-1">Correo electrónico</label>
+          <input readonly value="javier@dominio" class="w-full px-3 py-2 text-sm border border-err rounded-lg bg-white text-ink" />
+          <p class="mt-1 text-xs text-err font-medium">✕ Falta el dominio final del correo (por ejemplo: .es o .com).</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script is:inline define:vars={{ uid }}>
+  (function () {
+    const root = document.querySelector(`[data-sim-us="${uid}"]`);
+    if (!root) return;
+    const scoreEl = root.querySelector('[data-su-score]');
+    const checks = root.querySelectorAll('[data-su-issue]');
+
+    function updateScore() {
+      let n = 0;
+      checks.forEach((cb) => {
+        const id = cb.getAttribute('data-su-issue');
+        const detail = root.querySelector(`[data-su-detail="${id}"]`);
+        if (cb.checked) {
+          n++;
+          if (detail) detail.removeAttribute('hidden');
+        }
+      });
+      if (scoreEl) scoreEl.textContent = `${n} / 7 detectados`;
+    }
+
+    checks.forEach((cb) => cb.addEventListener('change', updateScore));
+    root.querySelector('[data-su-reveal]').addEventListener('click', () => {
+      checks.forEach((cb) => { cb.checked = true; });
+      updateScore();
+    });
+
+    const tabs = root.querySelectorAll('[data-su-tab]');
+    const panels = root.querySelectorAll('[data-su-panel]');
+    tabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const target = tab.getAttribute('data-su-tab');
+        tabs.forEach((t) => {
+          const active = t === tab;
+          t.setAttribute('aria-selected', active ? 'true' : 'false');
+          t.className = active
+            ? 'px-3 py-1.5 text-xs font-semibold rounded-md bg-white text-ink shadow-xs whitespace-nowrap'
+            : 'px-3 py-1.5 text-xs font-semibold rounded-md text-muted hover:text-ink whitespace-nowrap';
+        });
+        panels.forEach((p) => {
+          if (p.getAttribute('data-su-panel') === target) p.removeAttribute('hidden');
+          else p.setAttribute('hidden', '');
+        });
+      });
+    });
+  })();
+</script>

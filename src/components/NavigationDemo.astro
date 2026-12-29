@@ -1,0 +1,81 @@
+---
+const uid = 'nav-demo-' + Math.random().toString(36).slice(2, 7);
+---
+
+<section class="my-8 rounded-xl border border-line bg-white overflow-hidden" data-nd-root={uid}>
+  <div class="px-5 py-4 border-b border-line bg-surface-muted/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <div>
+      <h3 class="font-display text-sm font-semibold text-ink">Ejemplo interactivo: arquitectura de menú</h3>
+      <p class="text-xs text-muted mt-0.5">Compara una barra pensada según el organigrama interno frente a una orientada al visitante.</p>
+    </div>
+    <div class="inline-flex items-center p-1 rounded-lg bg-line/70 shrink-0" role="tablist">
+      <button type="button" role="tab" aria-selected="true" data-nd-mode="messy" class="px-3 py-1.5 text-xs font-semibold rounded-md bg-white text-ink shadow-xs whitespace-nowrap">
+        Menú confuso (9 enlaces)
+      </button>
+      <button type="button" role="tab" aria-selected="false" data-nd-mode="clear" class="px-3 py-1.5 text-xs font-semibold rounded-md text-muted hover:text-ink whitespace-nowrap">
+        Menú claro (5 enlaces)
+      </button>
+    </div>
+  </div>
+
+  <div class="p-6 bg-canvas/70 space-y-4">
+    <div data-nd-panel="messy" class="space-y-3">
+      <div class="bg-white border border-line rounded-lg p-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-body">
+        <strong class="text-ink font-display mr-2">Fisioterapia Norte</strong>
+        <span>Bienvenida</span>
+        <span>Nuestra historia</span>
+        <span>Misión y valores</span>
+        <span>Instalaciones</span>
+        <span>Área A</span>
+        <span>Área B</span>
+        <span>Actualidad</span>
+        <span>Galería</span>
+        <span>Política interna</span>
+      </div>
+      <p class="text-xs text-err font-medium">
+        ✕ Problema: El paciente que busca «¿tratáis dolor lumbar?» o «pedir cita» no sabe si entrar en «Área A» o «Área B», y nueve opciones en una sola fila saturan la memoria visual.
+      </p>
+    </div>
+
+    <div data-nd-panel="clear" hidden class="space-y-3">
+      <div class="bg-white border border-line rounded-lg px-4 py-3 flex flex-wrap items-center justify-between gap-4">
+        <strong class="text-ink font-display text-sm">Fisioterapia Norte</strong>
+        <div class="flex flex-wrap items-center gap-4 text-xs font-medium text-body">
+          <span>Tratamientos</span>
+          <span>Equipo</span>
+          <span>Precios</span>
+          <span>Dudas frecuentes</span>
+        </div>
+        <span class="px-3.5 py-1.5 text-xs font-semibold text-white bg-accent rounded-md">Pedir cita</span>
+      </div>
+      <p class="text-xs text-ok font-medium">
+        ✓ Mejora: Cinco categorías claras escritas con palabras que usa el paciente. La historia, los valores y las fotos pasan a la página «Equipo», y la acción principal queda visible a la derecha.
+      </p>
+    </div>
+  </div>
+</section>
+
+<script is:inline define:vars={{ uid }}>
+  (function () {
+    const root = document.querySelector(`[data-nd-root="${uid}"]`);
+    if (!root) return;
+    const btns = root.querySelectorAll('[data-nd-mode]');
+    const panels = root.querySelectorAll('[data-nd-panel]');
+    btns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const mode = btn.getAttribute('data-nd-mode');
+        btns.forEach((b) => {
+          const active = b.getAttribute('data-nd-mode') === mode;
+          b.setAttribute('aria-selected', active ? 'true' : 'false');
+          b.className = active
+            ? 'px-3 py-1.5 text-xs font-semibold rounded-md bg-white text-ink shadow-xs whitespace-nowrap'
+            : 'px-3 py-1.5 text-xs font-semibold rounded-md text-muted hover:text-ink whitespace-nowrap';
+        });
+        panels.forEach((p) => {
+          if (p.getAttribute('data-nd-panel') === mode) p.removeAttribute('hidden');
+          else p.setAttribute('hidden', '');
+        });
+      });
+    });
+  })();
+</script>

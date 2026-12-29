@@ -1,0 +1,223 @@
+---
+const uid = 'sim-h-' + Math.random().toString(36).slice(2, 7);
+---
+
+<section id="sim-jerarquia" class="rounded-xl border border-line bg-white overflow-hidden" data-sim-h={uid}>
+  <div class="px-5 py-4 border-b border-line bg-surface-muted/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <div>
+      <h2 class="font-display text-lg font-bold text-ink">Simulador de jerarquía visual</h2>
+      <p class="text-xs text-muted mt-0.5">Ajusta tamaños, contraste, color, espaciado y posición del botón para comprobar qué percibe antes el ojo.</p>
+    </div>
+    <div class="flex flex-wrap items-center gap-2 shrink-0">
+      <button type="button" data-sh-preset="bad" class="px-3 py-1.5 text-xs font-semibold rounded-lg border border-line bg-white text-body hover:bg-surface-muted transition-colors whitespace-nowrap">
+        Ejemplo incorrecto
+      </button>
+      <button type="button" data-sh-preset="good" class="px-3 py-1.5 text-xs font-semibold rounded-lg border border-accent bg-accent-soft text-accent hover:bg-accent/15 transition-colors whitespace-nowrap">
+        Ejemplo correcto
+      </button>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-12">
+    <!-- Controls -->
+    <div class="lg:col-span-5 p-5 border-b lg:border-b-0 lg:border-r border-line space-y-4">
+      <div>
+        <label for={`${uid}-title`} class="flex justify-between text-xs font-semibold text-ink mb-1">
+          <span>Tamaño del título</span>
+          <span data-sh-val="title" class="font-mono text-muted tabular-nums">30 px</span>
+        </label>
+        <input id={`${uid}-title`} data-sh-ctrl="title" type="range" min="16" max="42" value="30" class="w-full accent-accent" />
+      </div>
+
+      <div>
+        <label for={`${uid}-body`} class="flex justify-between text-xs font-semibold text-ink mb-1">
+          <span>Tamaño del texto</span>
+          <span data-sh-val="body" class="font-mono text-muted tabular-nums">15 px</span>
+        </label>
+        <input id={`${uid}-body`} data-sh-ctrl="body" type="range" min="12" max="22" value="15" class="w-full accent-accent" />
+      </div>
+
+      <div>
+        <label for={`${uid}-space`} class="flex justify-between text-xs font-semibold text-ink mb-1">
+          <span>Espaciado y aire</span>
+          <span data-sh-val="space" class="font-mono text-muted tabular-nums">24 px</span>
+        </label>
+        <input id={`${uid}-space`} data-sh-ctrl="space" type="range" min="8" max="40" value="24" class="w-full accent-accent" />
+      </div>
+
+      <div>
+        <span class="block text-xs font-semibold text-ink mb-1.5">Contraste del texto</span>
+        <div class="grid grid-cols-3 gap-1.5" role="group" aria-label="Nivel de contraste del texto">
+          <button type="button" data-sh-contrast="low" class="px-2.5 py-1.5 text-xs font-medium rounded-md border border-line text-body">Bajo</button>
+          <button type="button" data-sh-contrast="mid" class="px-2.5 py-1.5 text-xs font-medium rounded-md border border-line text-body">Medio</button>
+          <button type="button" data-sh-contrast="high" class="px-2.5 py-1.5 text-xs font-medium rounded-md border border-accent bg-accent-soft text-accent">Alto</button>
+        </div>
+      </div>
+
+      <div>
+        <span class="block text-xs font-semibold text-ink mb-1.5">Color del botón</span>
+        <div class="grid grid-cols-4 gap-1.5" role="group" aria-label="Color del botón">
+          <button type="button" data-sh-btncolor="#1d4ed8" class="px-2 py-1.5 text-xs font-medium rounded-md border border-accent bg-accent-soft text-accent">Azul</button>
+          <button type="button" data-sh-btncolor="#0f172a" class="px-2 py-1.5 text-xs font-medium rounded-md border border-line text-body">Oscuro</button>
+          <button type="button" data-sh-btncolor="#047857" class="px-2 py-1.5 text-xs font-medium rounded-md border border-line text-body">Verde</button>
+          <button type="button" data-sh-btncolor="#cbd5e1" class="px-2 py-1.5 text-xs font-medium rounded-md border border-line text-body">Apagado</button>
+        </div>
+      </div>
+
+      <div>
+        <span class="block text-xs font-semibold text-ink mb-1.5">Posición del botón</span>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5" role="group" aria-label="Posición del botón">
+          <button type="button" data-sh-pos="left" class="px-2 py-1.5 text-xs font-medium rounded-md border border-accent bg-accent-soft text-accent">Izquierda</button>
+          <button type="button" data-sh-pos="center" class="px-2 py-1.5 text-xs font-medium rounded-md border border-line text-body">Centro</button>
+          <button type="button" data-sh-pos="right" class="px-2 py-1.5 text-xs font-medium rounded-md border border-line text-body">Derecha</button>
+          <button type="button" data-sh-pos="full" class="px-2 py-1.5 text-xs font-medium rounded-md border border-line text-body">Ancho total</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stage -->
+    <div class="lg:col-span-7 p-6 sm:p-8 bg-canvas/70 flex flex-col justify-between gap-5">
+      <div class="bg-white border border-line rounded-xl overflow-hidden transition-all" data-sh-card>
+        <div class="grid grid-cols-1 sm:grid-cols-5 items-stretch">
+          <div class="sm:col-span-3" data-sh-content style="padding:24px;">
+            <p data-sh-sub class="text-xs font-medium text-muted">Taller práctico · Barcelona y online</p>
+            <h3 data-sh-heading class="mt-2 font-display font-bold leading-tight text-ink" style="font-size:30px;">
+              Aprende a estructurar una web clara
+            </h3>
+            <p data-sh-body class="mt-3 leading-relaxed text-body" style="font-size:15px;">
+              Descubre cómo ordenar contenidos, jerarquía y llamadas a la acción para que tus visitantes entiendan tu oferta en pocos segundos.
+            </p>
+            <div data-sh-btn-wrap class="mt-5 flex justify-start">
+              <button type="button" data-sh-action class="px-5 py-2.5 text-sm font-semibold rounded-lg text-white bg-accent transition-colors">
+                Reservar plaza
+              </button>
+            </div>
+          </div>
+          <div class="sm:col-span-2 bg-slate-100 border-t sm:border-t-0 sm:border-l border-line min-h-[140px] flex items-center justify-center p-4">
+            <svg class="w-full max-w-[140px] text-slate-400" viewBox="0 0 160 110" fill="none" aria-hidden="true">
+              <rect x="8" y="8" width="144" height="94" rx="8" stroke="currentColor" stroke-width="2" fill="#ffffff"/>
+              <rect x="20" y="20" width="60" height="8" rx="3" fill="#0f172a" opacity="0.7"/>
+              <rect x="20" y="34" width="100" height="5" rx="2" fill="#94a3b8"/>
+              <rect x="20" y="44" width="84" height="5" rx="2" fill="#cbd5e1"/>
+              <rect x="20" y="64" width="44" height="16" rx="4" fill="#1d4ed8"/>
+              <rect x="92" y="64" width="48" height="24" rx="4" fill="#e2e8f0"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <div data-sh-explanation class="rounded-lg border border-line bg-white p-4 text-sm leading-relaxed text-body"></div>
+    </div>
+  </div>
+</section>
+
+<script is:inline define:vars={{ uid }}>
+  (function () {
+    const root = document.querySelector(`[data-sim-h="${uid}"]`);
+    if (!root) return;
+    const state = {
+      title: 30,
+      body: 15,
+      space: 24,
+      contrast: 'high',
+      btnColor: '#1d4ed8',
+      pos: 'left',
+    };
+
+    const titleCtrl = root.querySelector('[data-sh-ctrl="title"]');
+    const bodyCtrl = root.querySelector('[data-sh-ctrl="body"]');
+    const spaceCtrl = root.querySelector('[data-sh-ctrl="space"]');
+    const content = root.querySelector('[data-sh-content]');
+    const heading = root.querySelector('[data-sh-heading]');
+    const sub = root.querySelector('[data-sh-sub]');
+    const body = root.querySelector('[data-sh-body]');
+    const btnWrap = root.querySelector('[data-sh-btn-wrap]');
+    const actionBtn = root.querySelector('[data-sh-action]');
+    const explanation = root.querySelector('[data-sh-explanation]');
+
+    function setGroupActive(selector, attr, val) {
+      root.querySelectorAll(selector).forEach((b) => {
+        const active = b.getAttribute(attr) === val;
+        b.className = active
+          ? 'px-2 py-1.5 text-xs font-semibold rounded-md border border-accent bg-accent-soft text-accent'
+          : 'px-2 py-1.5 text-xs font-medium rounded-md border border-line text-body hover:bg-surface-muted';
+      });
+    }
+
+    function render() {
+      root.querySelector('[data-sh-val="title"]').textContent = `${state.title} px`;
+      root.querySelector('[data-sh-val="body"]').textContent = `${state.body} px`;
+      root.querySelector('[data-sh-val="space"]').textContent = `${state.space} px`;
+      titleCtrl.value = state.title;
+      bodyCtrl.value = state.body;
+      spaceCtrl.value = state.space;
+
+      content.style.padding = `${state.space}px`;
+      heading.style.fontSize = `${state.title}px`;
+      body.style.fontSize = `${state.body}px`;
+
+      if (state.contrast === 'low') {
+        heading.style.color = '#94a3b8';
+        body.style.color = '#cbd5e1';
+        sub.style.color = '#cbd5e1';
+      } else if (state.contrast === 'mid') {
+        heading.style.color = '#334155';
+        body.style.color = '#64748b';
+        sub.style.color = '#94a3b8';
+      } else {
+        heading.style.color = '#0f172a';
+        body.style.color = '#334155';
+        sub.style.color = '#64748b';
+      }
+
+      actionBtn.style.backgroundColor = state.btnColor;
+      actionBtn.style.color = state.btnColor === '#cbd5e1' ? '#475569' : '#ffffff';
+      actionBtn.style.width = state.pos === 'full' ? '100%' : 'auto';
+
+      const justify = state.pos === 'center' ? 'center' : state.pos === 'right' ? 'flex-end' : 'flex-start';
+      btnWrap.style.justifyContent = justify;
+
+      setGroupActive('[data-sh-contrast]', 'data-sh-contrast', state.contrast);
+      setGroupActive('[data-sh-btncolor]', 'data-sh-btncolor', state.btnColor);
+      setGroupActive('[data-sh-pos]', 'data-sh-pos', state.pos);
+
+      const notes = [];
+      const ratio = state.title / state.body;
+      if (ratio < 1.35) notes.push('El título y el texto tienen tamaños muy parecidos: cuesta distinguir qué es lo más importante.');
+      else notes.push('La diferencia clara de tamaño guía la mirada primero hacia el título principal.');
+
+      if (state.contrast === 'low') notes.push('El contraste bajo obliga a forzar la vista y dificulta la lectura.');
+      if (state.btnColor === '#cbd5e1') notes.push('El botón apagado parece deshabilitado y pierde fuerza como llamada a la acción.');
+      if (state.space < 14) notes.push('Con tan poco aire interno, el contenido se siente apretado y agobia.');
+      else if (state.space >= 20) notes.push('El espaciado generoso ayuda a agrupar la información y aporta calma visual.');
+      if (state.pos === 'left' || state.pos === 'full') notes.push('El botón alineado al inicio de lectura (o a ancho completo en móvil) facilita encontrarlo rápidamente.');
+
+      explanation.textContent = notes.join(' ');
+    }
+
+    titleCtrl.addEventListener('input', () => { state.title = Number(titleCtrl.value); render(); });
+    bodyCtrl.addEventListener('input', () => { state.body = Number(bodyCtrl.value); render(); });
+    spaceCtrl.addEventListener('input', () => { state.space = Number(spaceCtrl.value); render(); });
+
+    root.querySelectorAll('[data-sh-contrast]').forEach((b) =>
+      b.addEventListener('click', () => { state.contrast = b.getAttribute('data-sh-contrast'); render(); })
+    );
+    root.querySelectorAll('[data-sh-btncolor]').forEach((b) =>
+      b.addEventListener('click', () => { state.btnColor = b.getAttribute('data-sh-btncolor'); render(); })
+    );
+    root.querySelectorAll('[data-sh-pos]').forEach((b) =>
+      b.addEventListener('click', () => { state.pos = b.getAttribute('data-sh-pos'); render(); })
+    );
+
+    root.querySelector('[data-sh-preset="bad"]').addEventListener('click', () => {
+      Object.assign(state, { title: 18, body: 17, space: 10, contrast: 'low', btnColor: '#cbd5e1', pos: 'center' });
+      render();
+    });
+    root.querySelector('[data-sh-preset="good"]').addEventListener('click', () => {
+      Object.assign(state, { title: 32, body: 15, space: 28, contrast: 'high', btnColor: '#1d4ed8', pos: 'left' });
+      render();
+    });
+
+    render();
+  })();
+</script>

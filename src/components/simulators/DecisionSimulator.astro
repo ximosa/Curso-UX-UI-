@@ -1,0 +1,216 @@
+---
+const uid = 'sim-dec-' + Math.random().toString(36).slice(2, 7);
+
+const scenarios = [
+  {
+    id: 'tienda',
+    label: 'Tienda online',
+    prompt: 'Una tienda de hogar tiene 18 categorías en la barra superior y los compradores tardan demasiado en encontrar lo que buscan.',
+    options: [
+      {
+        label: 'Agrupar en 5 familias claras y añadir filtros + buscador visible',
+        verdict: 'Opción más equilibrada',
+        pros: 'Reduce la saturación visual sin esconder productos y atiende tanto a quien explora como a quien ya sabe qué busca.',
+        cons: 'Exige decidir bien el nombre de cada familia mediante pruebas rápidas (por ejemplo, card sorting).',
+      },
+      {
+        label: 'Meter las 18 categorías dentro de un único botón «Catálogo» desplegable',
+        verdict: 'Limpio, pero con matices',
+        pros: 'Despeja la cabecera en una sola línea.',
+        cons: 'Esconde todas las opciones detrás de un clic adicional y el desplegable gigante sigue siendo difícil de escanear en móvil.',
+      },
+      {
+        label: 'Mostrar un carrusel horizontal con las 18 categorías',
+        verdict: 'Poco recomendable',
+        pros: 'Mantiene todo en una sola fila sin agrupar.',
+        cons: 'Muchas personas no ven las categorías ocultas a la derecha y se pierden productos importantes.',
+      },
+    ],
+  },
+  {
+    id: 'formulario',
+    label: 'Formulario',
+    prompt: 'El formulario de solicitud de presupuesto tiene un abandono muy alto: pide 11 campos en una sola pantalla.',
+    options: [
+      {
+        label: 'Dejar solo 3–4 campos clave y pedir detalles después al responder',
+        verdict: 'Ideal para la mayoría de servicios',
+        pros: 'Baja la barrera de entrada de golpe y transmite respeto por el tiempo del cliente.',
+        cons: 'Si recibes cientos de solicitudes muy distintas, el equipo puede necesitar una pregunta adicional para filtrar.',
+      },
+      {
+        label: 'Dividir los 11 campos en 3 pasos cortos con barra de progreso',
+        verdict: 'Válido si todos los datos son obligatorios',
+        pros: 'Reduce la impresión visual inicial y agrupa temas con sentido.',
+        cons: 'Si algunos campos en realidad sobran, seguirás perdiendo gente en el paso 2 o 3.',
+      },
+      {
+        label: 'Mantener los 11 campos pero hacerlos más pequeños para que quepan sin scroll',
+        verdict: 'No resuelve el problema',
+        pros: 'Evita desplazarse hacia abajo en monitores grandes.',
+        cons: 'Aumenta la carga cognitiva, reduce la legibilidad y empeora gravemente la experiencia táctil en móvil.',
+      },
+    ],
+  },
+  {
+    id: 'confianza',
+    label: 'Confianza',
+    prompt: 'Una web de servicios profesionales recibe visitas desde Google, pero apenas contactan porque parece «demasiado fría».',
+    options: [
+      {
+        label: 'Mostrar proceso de trabajo, ejemplos reales, quién forma el equipo y precios orientativos',
+        verdict: 'Impacto duradero',
+        pros: 'Responde a las dudas reales que frenan antes de escribir y demuestra transparencia.',
+        cons: 'Requiere reunir contenido honesto en lugar de textos genéricos.',
+      },
+      {
+        label: 'Añadir un aviso flotante de «¡Solo quedan 2 huecos esta semana!»',
+        verdict: 'Riesgo de desconfianza',
+        pros: 'Puede generar clics impulsivos puntuales.',
+        cons: 'Si no es real, daña la reputación de marca y aleja a clientes exigentes.',
+      },
+      {
+        label: 'Cambiar la foto de portada por una oficina de banco de imágenes',
+        verdict: 'Cambio superficial',
+        pros: 'Da un aire moderno rápido.',
+        cons: 'No explica qué incluye el servicio ni por qué confiar en esa empresa concreta.',
+      },
+    ],
+  },
+  {
+    id: 'pasos',
+    label: 'App con pasos',
+    prompt: 'Una app para reservar pista de pádel obliga a elegir club, tipo de pista, fecha, hora y crear cuenta antes de confirmar.',
+    options: [
+      {
+        label: 'Recordar el último club/pista habitual y permitir reservar como invitado',
+        verdict: 'Muy eficaz',
+        pros: 'Ahorra tiempo tanto a clientes fieles como a quien reserva por primera vez.',
+        cons: 'Requiere cuidar la confirmación por correo o teléfono cuando no existe cuenta.',
+      },
+      {
+        label: 'Mostrar disponibilidad en una sola vista con filtro de fecha y hora',
+        verdict: 'Buena mejora de exploración',
+        pros: 'Evita saltar atrás y adelante para comparar horarios libres.',
+        cons: 'En móviles pequeños hay que diseñar con cuidado para no apretar la cuadrícula.',
+      },
+      {
+        label: 'Mantener el registro obligatorio antes de ver horarios disponibles',
+        verdict: 'Alta fricción',
+        pros: 'Permite captar correos pronto.',
+        cons: 'Muchos usuarios cierran la app antes de comprobar siquiera si hay pista libre a su hora.',
+      },
+    ],
+  },
+  {
+    id: 'movil',
+    label: 'Botones móvil',
+    prompt: 'En la versión móvil de una clínica, muchos pacientes pulsan por error el enlace «Cancelar» que está pegado a «Confirmar».',
+    options: [
+      {
+        label: 'Ampliar «Confirmar» a 44–48 px y separar «Cancelar» como enlace de texto debajo',
+        verdict: 'Solución clara y accesible',
+        pros: 'Aplica Ley de Fitts, jerarquía visual y prevención de errores al mismo tiempo.',
+        cons: 'Ocupa ligeramente más espacio vertical, totalmente asumible en móvil.',
+      },
+      {
+        label: 'Añadir una ventana de «¿Seguro que quieres cancelar?» dejando los botones igual',
+        verdict: 'Parche útil, pero no corrige el origen',
+        pros: 'Evita el daño irreversible tras el error.',
+        cons: 'El usuario sigue pulsando el botón equivocado y sufre interrupciones molestas.',
+      },
+      {
+        label: 'Mantener ambos botones iguales lado a lado pero cambiar uno de gris a rojo',
+        verdict: 'Insuficiente por sí solo',
+        pros: 'Aumenta la diferencia cromática.',
+        cons: 'No corrige el área pequeña ni la proximidad física, y no ayuda a personas con daltonismo.',
+      },
+    ],
+  },
+];
+---
+
+<section id="sim-decisiones" class="rounded-xl border border-line bg-white overflow-hidden" data-sim-dec={uid}>
+  <div class="px-5 py-4 border-b border-line bg-surface-muted/60">
+    <h2 class="font-display text-lg font-bold text-ink">Simulador de decisiones UX</h2>
+    <p class="text-xs text-muted mt-0.5">Elige un escenario realista y analiza ventajas, límites y consecuencias de cada alternativa. En diseño, casi todo depende del contexto.</p>
+  </div>
+
+  <div class="p-5 sm:p-6 space-y-5">
+    <div class="flex flex-wrap gap-2" role="tablist" aria-label="Escenarios de decisión UX">
+      {scenarios.map((s, idx) => (
+        <button
+          type="button"
+          role="tab"
+          aria-selected={idx === 0 ? 'true' : 'false'}
+          data-sd-tab={idx}
+          class:list={[
+            'px-3 py-1.5 text-xs font-semibold rounded-lg border transition-colors whitespace-nowrap',
+            idx === 0
+              ? 'border-accent bg-accent text-white'
+              : 'border-line bg-white text-body hover:bg-surface-muted',
+          ]}
+        >
+          {idx + 1}. {s.label}
+        </button>
+      ))}
+    </div>
+
+    <div class="rounded-xl border border-line bg-canvas/70 p-5 sm:p-6 space-y-4">
+      <p data-sd-prompt class="font-display text-base sm:text-lg font-semibold text-ink leading-snug"></p>
+      <div data-sd-options class="space-y-2.5"></div>
+      <div data-sd-result hidden class="rounded-xl border border-line bg-white p-4 sm:p-5 space-y-2 text-sm leading-relaxed"></div>
+    </div>
+  </div>
+</section>
+
+<script is:inline define:vars={{ uid, scenarios }}>
+  (function () {
+    const root = document.querySelector(`[data-sim-dec="${uid}"]`);
+    if (!root) return;
+    const promptEl = root.querySelector('[data-sd-prompt]');
+    const optionsEl = root.querySelector('[data-sd-options]');
+    const resultEl = root.querySelector('[data-sd-result]');
+    const tabs = root.querySelectorAll('[data-sd-tab]');
+    let current = 0;
+
+    function renderScenario(idx) {
+      current = idx;
+      const sc = scenarios[idx];
+      tabs.forEach((t, i) => {
+        const active = i === idx;
+        t.setAttribute('aria-selected', active ? 'true' : 'false');
+        t.className = active
+          ? 'px-3 py-1.5 text-xs font-semibold rounded-lg border transition-colors whitespace-nowrap border-accent bg-accent text-white'
+          : 'px-3 py-1.5 text-xs font-semibold rounded-lg border transition-colors whitespace-nowrap border-line bg-white text-body hover:bg-surface-muted';
+      });
+      promptEl.textContent = sc.prompt;
+      resultEl.hidden = true;
+      optionsEl.innerHTML = '';
+
+      sc.options.forEach((opt, oi) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'w-full text-left p-4 rounded-lg border border-line bg-white hover:border-line-strong hover:bg-surface-muted/40 transition-colors text-sm font-medium text-ink';
+        btn.textContent = opt.label;
+        btn.addEventListener('click', () => {
+          optionsEl.querySelectorAll('button').forEach((b, bi) => {
+            b.className = bi === oi
+              ? 'w-full text-left p-4 rounded-lg border-2 border-accent bg-accent-soft transition-colors text-sm font-semibold text-ink'
+              : 'w-full text-left p-4 rounded-lg border border-line bg-white hover:border-line-strong transition-colors text-sm font-medium text-body';
+          });
+          resultEl.hidden = false;
+          resultEl.innerHTML = `
+            <p class="font-display font-bold text-ink">Análisis: ${opt.verdict}</p>
+            <p class="text-body"><strong class="text-ok">Ventajas:</strong> ${opt.pros}</p>
+            <p class="text-body"><strong class="text-warn">Limitaciones / consecuencias:</strong> ${opt.cons}</p>
+          `;
+        });
+        optionsEl.appendChild(btn);
+      });
+    }
+
+    tabs.forEach((t, idx) => t.addEventListener('click', () => renderScenario(idx)));
+    renderScenario(0);
+  })();
+</script>

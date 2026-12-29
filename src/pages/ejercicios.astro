@@ -1,0 +1,164 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { MODULES } from '../data/course';
+import { getLessonUrl } from '../utils/url';
+
+const allLessons = await getCollection('lecciones');
+const slugFromId = (id: string) => id.split('/').pop()?.replace(/\.md$/, '') ?? id;
+
+const orderedExercises = MODULES.flatMap((mod) =>
+  allLessons
+    .filter((l) => l.data.moduleSlug === mod.slug)
+    .sort((a, b) => a.data.order - b.data.order)
+    .map((l) => ({
+      modNumber: mod.number,
+      modSlug: mod.slug,
+      modShort: mod.shortTitle,
+      lessonOrder: l.data.order,
+      lessonSlug: slugFromId(l.id),
+      lessonTitle: l.data.title,
+      exercise: l.data.exercise,
+      key: `${mod.slug}/${slugFromId(l.id)}`,
+    }))
+);
+---
+
+<BaseLayout
+  title="Ejercicios y prácticas UX/UI — Curso Webgae"
+  description="Reúne los 49 ejercicios prácticos del curso UX/UI desde cero para entrenar observación, arquitectura, diseño visual, accesibilidad y testing."
+  canonicalPath="ejercicios/"
+>
+  <section class="border-b border-line bg-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-14">
+      <p class="text-xs font-medium text-muted">Aprender haciendo · {orderedExercises.length} prácticas guiadas</p>
+      <h1 class="mt-2 font-display text-3xl sm:text-4xl font-bold text-ink">Ejercicios y prácticas</h1>
+      <p class="mt-3 text-base text-body max-w-2xl">
+        Cada lección incluye un ejercicio breve que puedes completar con papel, navegador o tu herramienta favorita. Marca los que vayas terminando: el registro se guarda localmente en este navegador.
+      </p>
+
+      <div class="mt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <label class="flex items-center gap-2 text-sm text-body">
+          <span class="font-medium text-ink shrink-0">Filtrar por módulo:</span>
+          <select
+            id="ex-module-filter"
+            class="px-3 py-2 text-sm border border-line-strong rounded-lg bg-white text-ink"
+          >
+            <option value="todos">Todos los módulos (12)</option>
+            {MODULES.map((m) => (
+              <option value={m.slug}>Módulo {m.number} · {m.shortTitle}</option>
+            ))}
+          </select>
+        </label>
+        <p id="ex-progress-count" class="text-xs font-medium text-muted tabular-nums">
+          0 de {orderedExercises.length} ejercicios marcados
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-5" id="exercises-grid">
+      {orderedExercises.map((item) => (
+        <article
+          data-ex-card
+          data-ex-mod={item.modSlug}
+          class="rounded-xl border border-line bg-white p-6 flex flex-col justify-between gap-4"
+        >
+          <div>
+            <div class="flex items-start justify-between gap-3">
+              <p class="text-xs text-muted tabular-nums">
+                Módulo {item.modNumber} · {item.modShort}
+              </p>
+              <label class="inline-flex items-center gap-1.5 text-xs font-medium text-body cursor-pointer shrink-0">
+                <input
+                  type="checkbox"
+                  data-ex-check={item.key}
+                  class="w-4 h-4 accent-ok rounded"
+                />
+                <span>Hecho</span>
+              </label>
+            </div>
+            <h2 class="mt-2 font-display text-lg font-bold text-ink leading-snug">
+              {item.exercise.title}
+            </h2>
+            <p class="mt-1.5 text-sm text-body leading-relaxed">{item.exercise.objective}</p>
+            <details class="mt-3 text-sm">
+              <summary class="font-medium text-accent cursor-pointer">Ver pasos y pista</summary>
+              <ol class="mt-2 space-y-1.5 text-body list-decimal pl-5">
+                {item.exercise.steps.map((s) => <li>{s}</li>)}
+              </ol>
+              <p class="mt-2.5 text-xs text-muted bg-canvas p-2.5 rounded-md border border-line">
+                Pista: {item.exercise.hint}
+              </p>
+            </details>
+          </div>
+          <a
+            href={getLessonUrl(item.modSlug, item.lessonSlug)}
+            class="text-xs font-semibold text-accent hover:text-accent-hover underline underline-offset-2 pt-3 border-t border-line"
+          >
+            Ir a la lección: {item.lessonTitle} →
+          </a>
+        </article>
+      ))}
+    </div>
+  </section>
+</BaseLayout>
+
+<script is:inline define:vars={{ total: orderedExercises.length }}>
+  (function () {
+    const STORAGE_KEY = 'webgae_uxui_progress_v1';
+    const select = document.getElementById('ex-module-filter');
+    const cards = document.querySelectorAll('[data-ex-card]');
+    const countEl = document.getElementById('ex-progress-count');
+
+    function load() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+      } catch (_e) {
+        return {};
+      }
+    }
+
+    function save(data) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      } catch (_e) {
+        // ignore
+      }
+    }
+
+    const data = load();
+    if (!Array.isArray(data.completedExercises)) data.completedExercises = [];
+
+    function updateCount(list) {
+      if (countEl) countEl.textContent = `${list.length} de ${total} ejercicios marcados`;
+    }
+
+    document.querySelectorAll('[data-ex-check]').forEach((cb) => {
+      const key = cb.getAttribute('data-ex-check');
+      cb.checked = key ? data.completedExercises.includes(key) : false;
+      cb.addEventListener('change', () => {
+        const cur = load();
+        if (!Array.isArray(cur.completedExercises)) cur.completedExercises = [];
+        const i = cur.completedExercises.indexOf(key);
+        if (cb.checked && i === -1) cur.completedExercises.push(key);
+        if (!cb.checked && i !== -1) cur.completedExercises.splice(i, 1);
+        save(cur);
+        updateCount(cur.completedExercises);
+      });
+    });
+
+    updateCount(data.completedExercises);
+
+    if (select) {
+      select.addEventListener('change', () => {
+        const val = select.value;
+        cards.forEach((card) => {
+          if (val === 'todos' || card.getAttribute('data-ex-mod') === val) card.removeAttribute('hidden');
+          else card.setAttribute('hidden', '');
+        });
+      });
+    }
+  })();
+</script>
